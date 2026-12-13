@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "files": [
+    "./",
+    "index.html",
+    "style.css",
+    "data.js",
+    "engine.js",
+    "local.js",
+    "app.js",
+    "assets/logo.png",
+    "assets/cover.jpg",
+    "assets/back.jpg",
+    "assets/map_0.jpg?v=1",
+    "assets/wide_0.jpg?v=1",
+    "assets/cards/2.jpg",
+    "assets/cards/3.jpg",
+    "assets/cards/4.jpg",
+    "assets/cards/5.jpg",
+    "assets/cards/6.jpg",
+    "assets/cards/7.jpg",
+    "assets/cards/8.jpg",
+    "assets/cards/9.jpg",
+    "assets/cards/A.jpg",
+    "assets/cards/C.jpg",
+    "assets/cards/J.jpg",
+    "assets/cards/K.jpg",
+    "assets/cards/X.jpg"
+  ]
+}

@@ -1,0 +1,337 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#10151b">
+<title>محطة ثابت · Thabit Station</title>
+<link rel="icon" href="assets/icon-192.png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face { font-family: Cairo; src: url(assets/cairo.ttf); font-weight: 200 1000; }
+:root {
+  --navy: #10151b; --card: #171e27; --line: #2b3643; --text: #f4f7f9; --muted: #9fadba;
+  --green: #10a870; --gold: #f8b818;
+}
+* { box-sizing: border-box; }
+html { background: var(--navy); scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; min-height: 100dvh; color: var(--text); background: var(--navy); font-family: Cairo, sans-serif; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.wrap { max-width: 880px; margin: 0 auto; }
+
+/* الترويسة: المحطة على اليسار ونادي ثابت على اليمين */
+.top {
+  position: sticky; top: 0; z-index: 3; background: #10151bea; border-bottom: 1px solid var(--line);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.top .wrap { direction: ltr; display: flex; align-items: center; justify-content: space-between; padding: max(8px, env(safe-area-inset-top)) 16px 8px; }
+.wordmark { display: flex; align-items: center; gap: 10px; line-height: 1.2; }
+.wordmark img { width: 40px; height: 40px; }
+.wordmark b { display: block; font-size: 1rem; letter-spacing: .02em; }
+.wordmark b i { font-style: normal; color: var(--gold); }
+.wordmark small { display: flex; justify-content: space-between; font-size: .9rem; font-weight: 800; direction: rtl; }
+.wordmark small i { font-style: normal; color: var(--gold); }
+.top .club-logo { width: 48px; height: 48px; }
+
+/* الواجهة */
+.hero {
+  position: relative; overflow: hidden; text-align: center; padding: 26px 16px 22px;
+  background: radial-gradient(120% 90% at 50% 0%, #0f4233 0%, #0e241e 45%, var(--navy) 80%);
+}
+/* حركة الخلفية: نفس زاويتين النموذج. اللي فوق يمين تنساب لليسار، واللي تحت يسار تنساب لليمين.
+   كل وحدة تطلع، تتحرك بهدوء، تختفي، تنتظر نص ثانية، وتطلع من جديد. المدتين مختلفة */
+.corner { position: absolute; overflow: visible; pointer-events: none; fill: none; stroke-linecap: round; }
+.corner.tr { top: 0; right: 0; width: 21%; }
+.corner.bl { left: 0; top: 50%; width: 20%; }
+.corner .halo { stroke-width: 7; opacity: .16; }
+.corner .base { stroke-width: 1.5; }
+.corner .shine { stroke-width: 2.6; }
+.corner .shine.wide { stroke-width: 10; opacity: .35; }
+.corner.tr > g { animation: from-right 8s linear -2s infinite; }
+.corner.bl > g { animation: from-left 11s linear -4s infinite; }
+/* كل زاوية تتمايل بعكس أختها، فمرة اللي فوق أسرع ومرة اللي تحت */
+.corner .angle { animation: sway 3.5s ease-in-out infinite alternate; }
+.corner .angle.b { animation-direction: alternate-reverse; }
+.corner.bl .angle { animation-duration: 4.5s; }
+@keyframes sway { from { transform: translateX(-20px); } to { transform: translateX(20px); } }
+.aurora {
+  position: absolute; inset: 0; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent);
+}
+.aurora i { position: absolute; width: 90%; aspect-ratio: 1; border-radius: 50%; }
+.aurora i:nth-child(1) { left: -45%; top: -15%; background: radial-gradient(closest-side, #2fe3a066, transparent); animation: flow-a 16s ease-in-out infinite alternate; }
+.aurora i:nth-child(2) { left: -35%; top: 25%; background: radial-gradient(closest-side, #0f8a63aa, transparent); animation: flow-b 22s ease-in-out infinite alternate; }
+.aurora i:nth-child(3) { right: -40%; top: -40%; background: radial-gradient(closest-side, #f8b81852, transparent); animation: flow-c 28s ease-in-out infinite alternate; }
+@keyframes from-right {
+  0% { transform: translateX(105px); opacity: 0; }
+  16% { opacity: 1; }
+  68% { opacity: 1; }
+  93.75%, 100% { transform: translateX(-230px); opacity: 0; }
+}
+@keyframes from-left {
+  0% { transform: translateX(-100px); opacity: 0; }
+  16% { opacity: 1; }
+  70% { opacity: 1; }
+  95.5%, 100% { transform: translateX(220px); opacity: 0; }
+}
+@keyframes flow-a { from { transform: translate(0, 0) scale(.85); } to { transform: translate(35%, 25%) scale(1.15); } }
+@keyframes flow-b { from { transform: translate(0, 0) scale(1.15); } to { transform: translate(25%, -30%) scale(.85); } }
+@keyframes flow-c { from { transform: translate(0, 0) scale(.9); opacity: .55; } to { transform: translate(-30%, 30%) scale(1.15); opacity: 1; } }
+.hero .inner { position: relative; }
+.hero h1 { margin: 0 0 4px; font-size: clamp(1.6rem, 7vw, 2.3rem); font-weight: 900; line-height: 1.3; letter-spacing: .02em; }
+.hero h1 img { display: block; width: clamp(84px, 24vw, 112px); height: auto; margin: 0 auto 8px; filter: drop-shadow(0 8px 18px #0009); }
+.hero h1 i { font-style: normal; color: var(--gold); }
+.hero h1 span { display: block; }
+.hero h2 { margin: 0; font-size: clamp(1rem, 4.2vw, 1.3rem); font-weight: 700; }
+.hero p { margin: 2px 0 18px; color: #c3d0da; font-size: .82rem; }
+.actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.btn { display: inline-block; border-radius: 12px; padding: 10px 20px; font-weight: 900; border: 1px solid transparent; line-height: 1.6; }
+.btn.gold { background: var(--gold); color: var(--navy); box-shadow: 0 0 22px #f8b81855; }
+.badges { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 16px; }
+.badges span { font-size: clamp(.64rem, 2.8vw, .76rem); font-weight: 700; padding: 3px 8px; border-radius: 99px; border: 1px solid #ffffff24; background: #00000033; }
+
+h3 { margin: 22px 0 10px; padding: 0 16px; font-size: 1.15rem; font-weight: 900; }
+.row { display: flex; gap: 8px; overflow-x: auto; padding: 2px 16px 6px; scrollbar-width: none; }
+.row::-webkit-scrollbar { display: none; }
+.chip { flex: none; border-radius: 99px; border: 1px solid var(--line); background: var(--card); padding: 6px 14px; font-size: .85rem; font-weight: 700; }
+.chip[aria-pressed="true"] { border-color: var(--green); background: #10a87026; }
+
+/* بطاقات الألعاب */
+.game {
+  flex: none; width: clamp(116px, 30vw, 196px); display: flex; flex-direction: column; overflow: hidden;
+  background: var(--card); border: 1px solid var(--line); border-radius: 16px; scroll-snap-align: start;
+}
+.rail { scroll-snap-type: x proximity; scroll-padding-inline: 16px; }
+a.game:hover { border-color: var(--green); }
+.art { position: relative; aspect-ratio: 4 / 5; display: grid; place-items: center; }
+.art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.art svg { width: 58%; height: auto; fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.game .info { padding: 9px 9px 10px; display: flex; flex-direction: column; flex: 1; }
+.game strong { font-size: .8rem; font-weight: 900; line-height: 1.5; }
+.game small { color: var(--muted); font-size: .66rem; margin-bottom: 8px; }
+.game .go { margin-top: auto; text-align: center; border-radius: 10px; padding: 6px; font-weight: 900; font-size: .85rem; background: var(--green); color: #03180f; }
+.game.soon .art { opacity: .85; }
+.game.soon .go { background: transparent; border: 1px solid var(--line); color: var(--muted); }
+
+/* لافتة النادي والإنجازات */
+.banner {
+  margin: 0 16px; display: flex; align-items: center; gap: 16px; padding: 18px 16px; border-radius: 18px;
+  border: 1px solid #f8b81880; box-shadow: 0 0 26px #10a87033, inset 0 0 34px #f8b81814;
+  background: linear-gradient(120deg, #2a2412, #10291f 55%, #12232b);
+}
+.banner .medal { flex: none; width: 96px; height: 96px; display: grid; place-items: center; border-radius: 50%; border: 3px solid var(--gold); box-shadow: 0 0 24px #f8b81866; background: #0f1a18; }
+.banner .medal img { width: 80px; height: 80px; }
+.banner .medal span { font-size: 2.8rem; line-height: 1; }
+.banner h4 { margin: 0; font-size: 1.15rem; font-weight: 900; color: var(--gold); }
+.banner p { margin: 2px 0 0; font-size: .85rem; color: #d5dee5; }
+.banner .btn { margin-top: 10px; padding: 6px 18px; font-size: .9rem; box-shadow: none; }
+
+footer { margin-top: 24px; padding: 0 16px 96px; text-align: center; color: var(--muted); font-size: .78rem; }
+
+/* الشريط السفلي */
+.bottom { position: fixed; inset-inline: 0; bottom: 0; z-index: 3; background: #131a22f5; border-top: 1px solid var(--line); }
+.bottom .wrap { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0 6px env(safe-area-inset-bottom); }
+.bottom a { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 9px 0 7px; font-size: .72rem; font-weight: 700; color: var(--muted); border-top: 2px solid transparent; margin-top: -1px; }
+.bottom a[aria-current="true"] { color: var(--green); border-top-color: var(--green); }
+.bottom svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (min-width: 900px) { .hero { margin-top: 16px; border-radius: 24px; } }
+[hidden] { display: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .corner g, .aurora i { animation: none !important; }
+  .corner .shine, .corner .flare { display: none; }
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="wordmark" href="#home" aria-label="Thabit Station، محطة ثابت">
+      <img src="assets/mark.png" alt="">
+      <span><b><i>THABIT</i> STATION</b><small><i>محطــــــة</i><span>ثــــــابت</span></small></span>
+    </a>
+    <img class="club-logo" src="assets/thabit.png" alt="نادي ثابت">
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="home">
+    <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+    <!-- الإحداثيات منقولة من صورة النموذج؛ الخطوط الأفقية تكمل برّا الإطار عشان ما تبين مقطوعة -->
+    <svg class="corner tr" viewBox="1580 0 420 520" aria-hidden="true">
+      <defs>
+        <linearGradient id="teal" gradientUnits="userSpaceOnUse" x1="1610" y1="280" x2="1900" y2="-70"><stop offset="0" stop-color="#1fbf8f"/><stop offset=".55" stop-color="#1fbf8f" stop-opacity=".6"/><stop offset="1" stop-color="#1fbf8f" stop-opacity="0"/></linearGradient>
+        <linearGradient id="amber" gradientUnits="userSpaceOnUse" x1="1735" y1="490" x2="2120" y2="-50"><stop offset="0" stop-color="#f8b818"/><stop offset=".55" stop-color="#f8b818" stop-opacity=".6"/><stop offset="1" stop-color="#f8b818" stop-opacity="0"/></linearGradient>
+        <linearGradient id="shine-top" gradientUnits="userSpaceOnUse" x1="1580" y1="520" x2="1690" y2="410"><stop offset="0" stop-color="#fff3c4" stop-opacity="0"/><stop offset=".5" stop-color="#fff3c4"/><stop offset="1" stop-color="#fff3c4" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" dur="3.6s" repeatCount="indefinite" values="-150 150;520 -520;520 -520" keyTimes="0;.6;1"/></linearGradient>
+        <radialGradient id="flare-gold"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#f8b818" stop-opacity=".9"/><stop offset="1" stop-color="#f8b818" stop-opacity="0"/></radialGradient>
+        <radialGradient id="flare-teal"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#2fe3a0" stop-opacity=".9"/><stop offset="1" stop-color="#2fe3a0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g>
+        <g class="angle a">
+          <path class="halo" d="M1880 -48 L1610 280 L2900 280" stroke="url(#teal)" vector-effect="non-scaling-stroke"/><path class="base" d="M1880 -48 L1610 280 L2900 280" stroke="url(#teal)" vector-effect="non-scaling-stroke"/>
+          <path class="shine wide" d="M1880 -48 L1610 280 L2900 280" stroke="url(#shine-top)" vector-effect="non-scaling-stroke"/><path class="shine" d="M1880 -48 L1610 280 L2900 280" stroke="url(#shine-top)" vector-effect="non-scaling-stroke"/>
+          <circle class="flare" cx="1610" cy="280" r="34" fill="url(#flare-teal)" opacity="0"><animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.150;0.240;0.360;1"/></circle>
+        </g>
+        <g class="angle b">
+          <path class="halo" d="M2100 -20 L1735 490 L2900 490" stroke="url(#amber)" vector-effect="non-scaling-stroke"/><path class="base" d="M2100 -20 L1735 490 L2900 490" stroke="url(#amber)" vector-effect="non-scaling-stroke"/>
+          <path class="shine wide" d="M2100 -20 L1735 490 L2900 490" stroke="url(#shine-top)" vector-effect="non-scaling-stroke"/><path class="shine" d="M2100 -20 L1735 490 L2900 490" stroke="url(#shine-top)" vector-effect="non-scaling-stroke"/>
+          <circle class="flare" cx="1735" cy="490" r="46" fill="url(#flare-gold)" opacity="0"><animate attributeName="opacity" dur="3.6s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.100;0.190;0.310;1"/></circle>
+        </g>
+      </g>
+    </svg>
+    <svg class="corner bl" viewBox="0 530 400 520" aria-hidden="true">
+      <defs>
+        <linearGradient id="leaf" gradientUnits="userSpaceOnUse" x1="300" y1="550" x2="-60" y2="1140"><stop offset="0" stop-color="#10c07e"/><stop offset=".55" stop-color="#10c07e" stop-opacity=".6"/><stop offset="1" stop-color="#10c07e" stop-opacity="0"/></linearGradient>
+        <linearGradient id="shine-low" gradientUnits="userSpaceOnUse" x1="-60" y1="1100" x2="50" y2="990"><stop offset="0" stop-color="#d9fff0" stop-opacity="0"/><stop offset=".5" stop-color="#d9fff0"/><stop offset="1" stop-color="#d9fff0" stop-opacity="0"/><animateTransform attributeName="gradientTransform" type="translate" dur="4.4s" repeatCount="indefinite" values="-120 120;560 -560;560 -560" keyTimes="0;.6;1"/></linearGradient>
+        <radialGradient id="flare-leaf"><stop offset="0" stop-color="#fff"/><stop offset=".18" stop-color="#2fe3a0" stop-opacity=".9"/><stop offset="1" stop-color="#2fe3a0" stop-opacity="0"/></radialGradient>
+      </defs>
+      <g>
+        <g class="angle a">
+          <path class="halo" d="M-900 550 L365 550 L-10 1103" stroke="url(#leaf)" vector-effect="non-scaling-stroke"/><path class="base" d="M-900 550 L365 550 L-10 1103" stroke="url(#leaf)" vector-effect="non-scaling-stroke"/>
+          <path class="shine wide" d="M-900 550 L365 550 L-10 1103" stroke="url(#shine-low)" vector-effect="non-scaling-stroke"/><path class="shine" d="M-900 550 L365 550 L-10 1103" stroke="url(#shine-low)" vector-effect="non-scaling-stroke"/>
+          <circle class="flare" cx="365" cy="550" r="44" fill="url(#flare-leaf)" opacity="0"><animate attributeName="opacity" dur="4.4s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.400;0.490;0.610;1"/></circle>
+        </g>
+        <g class="angle b">
+          <path class="halo" d="M-900 755 L200 755 L-10 1064" stroke="url(#leaf)" vector-effect="non-scaling-stroke"/><path class="base" d="M-900 755 L200 755 L-10 1064" stroke="url(#leaf)" vector-effect="non-scaling-stroke"/>
+          <path class="shine wide" d="M-900 755 L200 755 L-10 1064" stroke="url(#shine-low)" vector-effect="non-scaling-stroke"/><path class="shine" d="M-900 755 L200 755 L-10 1064" stroke="url(#shine-low)" vector-effect="non-scaling-stroke"/>
+          <circle class="flare" cx="200" cy="755" r="34" fill="url(#flare-leaf)" opacity="0"><animate attributeName="opacity" dur="4.4s" repeatCount="indefinite" values="0;0;1;0;0" keyTimes="0;0.230;0.320;0.440;1"/></circle>
+        </g>
+      </g>
+    </svg>
+    <div class="inner">
+      <h1><img src="assets/mark.png" alt="" width="304" height="303"><span dir="ltr"><i>THABIT</i> STATION</span></h1>
+      <h2>عالمك للألعاب الشرعية الممتعة</h2>
+      <p>ألعاب آمنة، ممتعة، ومنافسات عادلة</p>
+      <div class="actions">
+        <a class="btn gold" href="#games">ألعاب تعليمية شرعية ممتعة</a>
+      </div>
+      <div class="badges">
+        <span>✅ خالٍ من المخالفات</span><span>🛡️ آمن وموثوق</span><span>📶 يشتغل بدون نت</span>
+      </div>
+    </div>
+  </section>
+
+  <h3>التصنيفات</h3>
+  <div class="row" id="chips" role="group" aria-label="التصنيفات"></div>
+
+  <section id="games">
+    <h3>ألعاب مميزة</h3>
+    <div class="row rail" id="rail"></div>
+  </section>
+
+  <section id="wins">
+    <h3>إنجازاتي</h3>
+    <div class="banner">
+      <div class="medal"><span aria-hidden="true">🏆</span></div>
+      <div>
+        <h4 id="wins-title">أول فوز ينتظرك</h4>
+        <p id="wins-text">إنجازاتك تنحفظ على جهازك.</p>
+        <a class="btn gold" href="games/mosque-road/">العب الآن</a>
+      </div>
+    </div>
+  </section>
+
+  <section id="club">
+    <h3>نادي ثابت</h3>
+    <div class="banner">
+      <div class="medal"><img src="assets/thabit.png" alt=""></div>
+      <div>
+        <h4>ألعاب من نادي ثابت</h4>
+        <p>ألعاب شرعية لطلبة المعهد: نلعب ونتعلّم ونتنافس.</p>
+      </div>
+    </div>
+  </section>
+  <footer>من إصدارات نادي ثابت</footer>
+</main>
+
+<nav class="bottom" aria-label="التنقل">
+  <div class="wrap">
+    <a href="#home" aria-current="true"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg>الرئيسية</a>
+    <a href="#games"><svg viewBox="0 0 24 24"><path d="M7 7h10a5 5 0 0 1 5 5v1a4 4 0 0 1-7 2.6h-6A4 4 0 0 1 2 13v-1a5 5 0 0 1 5-5z"/><path d="M7 10v4M5 12h4M15.5 11h.01M18 13h.01"/></svg>الألعاب</a>
+    <a href="#wins"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M9 20l1-3h4l1 3"/></svg>إنجازاتي</a>
+    <a href="#club"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.4 7.8-8 9-4.600-1.200-8-4.500-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg>نادي ثابت</a>
+  </div>
+</nav>
+
+<script>
+'use strict';
+const CATEGORIES = [
+  ['all', 'الكل'], ['brain', '💡 ذكاء واستراتيجية'], ['adventure', '🧗 مغامرات'],
+  ['family', '👨‍👩‍👧 تحديات عائلية'], ['learn', '🎓 تعليمية'], ['contest', '🏆 مسابقات'],
+];
+// كل لعبة جديدة: مجلد داخل games وسطر هنا (path وcover بدل art وcolors)
+const GAMES = [
+  { name: 'الطريق إلى المسجد', note: 'من الأول إلى السادس', in: ['brain', 'learn', 'contest'],
+    path: 'games/mosque-road/', cover: 'games/mosque-road/assets/cover.jpg' },
+  { name: 'مغامرات شرعية', note: 'لعبة جديدة', in: ['adventure'], colors: ['#1f6b4a', '#0f2f2a'],
+    art: '<circle cx="32" cy="32" r="24"/><path d="M42 22l-6 14-14 6 6-14z"/><path d="M32 8v4M32 52v4M8 32h4M52 32h4"/>' },
+  { name: 'ذكاء وتركيز', note: 'لعبة جديدة', in: ['brain'], colors: ['#8a6410', '#2c2410'],
+    art: '<path d="M22 40c-5-4-8-9-8-15a18 18 0 0 1 36 0c0 6-3 11-8 15v6H22z"/><path d="M24 54h16M28 60h8M26 26l6 6 6-6M32 32v12"/>' },
+  { name: 'تحديات عائلية', note: 'لعبة جديدة', in: ['family'], colors: ['#5b3a8f', '#1f1738'],
+    art: '<path d="M8 12h32v24H24l-10 9v-9H8z"/><path d="M44 24h12v22h-5v9l-10-9H30"/><path d="M20 21c1-5 11-4 8 1-2 2-4 2-4 5M24 31h.01"/>' },
+];
+
+const $ = (id) => document.getElementById(id);
+const make = (tag, className, ...children) => {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.append(...children);
+  return element;
+};
+
+const cards = GAMES.map((game) => {
+  const art = make('div', 'art');
+  if (game.cover) {
+    const image = make('img', '');
+    image.src = game.cover;
+    image.alt = '';
+    art.append(image);
+  } else {
+    art.style.background = `linear-gradient(160deg, ${game.colors.join(', ')})`;
+    art.innerHTML = `<svg viewBox="0 0 64 64" aria-hidden="true">${game.art}</svg>`;
+  }
+  const card = make(game.path ? 'a' : 'div', game.path ? 'game' : 'game soon', art,
+    make('div', 'info', make('strong', '', game.name), make('small', '', game.note),
+      make('span', 'go', game.path ? 'العب الآن' : 'قريباً')));
+  if (game.path) card.href = game.path;
+  $('rail').append(card);
+  return card;
+});
+
+const chips = CATEGORIES.map(([key, label]) => {
+  const chip = make('button', 'chip', label);
+  chip.type = 'button';
+  chip.setAttribute('aria-pressed', String(key === 'all'));
+  chip.addEventListener('click', () => {
+    chips.forEach((other) => other.setAttribute('aria-pressed', String(other === chip)));
+    cards.forEach((card, k) => { card.hidden = key !== 'all' && !GAMES[k].in.includes(key); });
+  });
+  $('chips').append(chip);
+  return chip;
+});
+
+// إنجازات من الحفظ المحلي، تتحدّث لما ترجع من اللعبة
+function showWins() {
+  let stats = {};
+  try { stats = JSON.parse(localStorage.getItem('thabit.mosque-road.stats')) || {}; } catch { /* ما فيه */ }
+  const rows = [[1, 'سهل'], [2, 'وسط'], [3, 'صعب']].filter(([level]) => stats[level]);
+  if (!rows.length) return;
+  const won = rows.reduce((sum, [level]) => sum + stats[level].won, 0);
+  const played = rows.reduce((sum, [level]) => sum + stats[level].played, 0);
+  $('wins-title').textContent = `فزت ${won} من ${played}`;
+  $('wins-text').textContent = rows.map(([level, label]) => `${label}: ${stats[level].won} من ${stats[level].played}`).join(' · ');
+}
+showWins();
+addEventListener('pageshow', showWins);
+
+const links = [...document.querySelectorAll('.bottom a')];
+links.forEach((link) => link.addEventListener('click', () => {
+  links.forEach((other) => other.setAttribute('aria-current', String(other === link)));
+}));
+</script>
+<script src="pwa.js"></script>
+</body>
+</html>
