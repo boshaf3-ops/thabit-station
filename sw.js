@@ -4,7 +4,7 @@
  * إذا تغيّر شي من ملفات الصفحة الرئيسية: زيد رقم VERSION هني. */
 'use strict';
 
-const VERSION = 'thabit-station-6';
+const VERSION = 'thabit-station-7';
 const FILES = [
   './', 'index.html', 'pwa.js', 'manifest.webmanifest',
   'assets/mark.png', 'assets/thabit.png', 'assets/cairo.ttf', 'assets/icon-192.png',
@@ -89,7 +89,8 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   const url = new URL(request.url);
   if (request.method !== 'GET' || url.origin !== location.origin) return;
-  const fromNet = () => fetch(request).then((response) => save(request, response));
+  // no-cache: يتأكد من السيرفر كل مرة، وإلا ذاكرة المتصفح تعرض الصفحة القديمة لين ١٠ دقايق بعد التحديث
+  const fromNet = () => fetch(request, { cache: 'no-cache' }).then((response) => save(request, response));
   // الصور والخطوط من الجهاز أول. الباقي من النت أول عشان التحديثات توصل، وإذا تأخر فمن الجهاز.
   if (/\.(jpg|png|ttf)$/.test(url.pathname)) {
     event.respondWith(caches.match(request).then((hit) => hit || fromNet()));
