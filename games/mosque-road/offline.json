@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "files": [
     "./",
     "index.html",
@@ -9,7 +9,7 @@
     "local.js",
     "app.js",
     "assets/logo.png",
-    "assets/cover.jpg",
+    "assets/cover-logo.jpg",
     "assets/back.jpg",
     "assets/map_0.jpg?v=1",
     "assets/wide_0.jpg?v=1",

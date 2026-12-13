@@ -4,7 +4,7 @@
  * إذا تغيّر شي من ملفات الصفحة الرئيسية: زيد رقم VERSION هني. */
 'use strict';
 
-const VERSION = 'thabit-station-5';
+const VERSION = 'thabit-station-6';
 const FILES = [
   './', 'index.html', 'pwa.js', 'manifest.webmanifest',
   'assets/mark.png', 'assets/thabit.png', 'assets/cairo.ttf', 'assets/icon-192.png',
