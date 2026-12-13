@@ -18,7 +18,14 @@ const Local = (() => {
   const HOP = 0.3;                  // ثانية لكل قفزة قطعة
   const DEAL = 4.0;                 // حركة توزيع البطاقات
   const PLAYER = 'البطل';
-  const BOT_NAMES = ['عمر', 'يوسف', 'خالد', 'فهد', 'جاسم', 'حمد', 'ناصر', 'راشد'];
+  // أسماء اللي يلعبون وياك وضدك: الأساتذة
+  const BOT_NAMES = [
+    'أ. محمد الشافعي', 'د. عبد العزيز السعدي', 'أ. عبد الله حسيني', 'أ. عبد الله عدنان', 'أ. مروان علي',
+    'أ. أحمد سالم', 'أ. عامر يوسف', 'أ. إبراهيم طارق', 'أ. صالح الخطيب', 'أ. رشيد السالمي',
+    'أ. نضال أبو الحسن', 'أ. محمد بوجيري', 'أ. أحمد عوض', 'أ. أحمد موسى', 'أ. ناصر حمادي',
+  ];
+  // البطل ومعه ثلاثة أساتذة، يتغيرون كل لعبة
+  const table = () => [PLAYER, ...[...BOT_NAMES].sort(() => Math.random() - .5).slice(0, 3)];
   const REWARD = {
     1: ['تقدّم خطوة واحدة', 'ترجع قطعتك خطوة'], 2: ['تقدّم خطوتين', 'ترجع قطعتك خطوة'],
     3: ['تقدّم 3 خطوات', 'ترجع قطعتك خطوة'], 4: ['تقدّم 4 خطوات', 'ترجع قطعتك خطوتين'],
@@ -42,8 +49,6 @@ const Local = (() => {
       this.grades = grades;
       this.level = level;
       this.version = 0;
-      this.names = [...BOT_NAMES].sort(() => Math.random() - .5).slice(0, 4);
-      this.names[0] = PLAYER;
       this.game = null;
       this.clock = null;
       this.shown = null;
@@ -54,6 +59,7 @@ const Local = (() => {
     }
 
     start() {
+      this.names = table();
       const game = new Game({ grades: this.grades, level: this.level });
       game.bots = [false, true, true, true];
       game.levels = [2, this.level, 2, this.level];   // شريكك وسط دايماً، والخصمين على اختيارك
@@ -69,6 +75,8 @@ const Local = (() => {
       saved.game = Game.restore(data.game);
       saved.game.exact = true;               // الألعاب المحفوظة من قبل تمشي على القاعدة الجديدة
       saved.game.pending.forEach((p) => { delete p.due; delete p.extra; delete p.seen; });
+      // لعبة محفوظة بالأسماء القديمة: تاخذ أسماء من القائمة
+      if (saved.game.names.slice(1).some((n) => !BOT_NAMES.includes(n))) saved.names = saved.game.names = table();
       saved.clock = null;
       saved.moving = 0;
       saved.changed = now();

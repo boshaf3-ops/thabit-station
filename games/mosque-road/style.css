@@ -122,7 +122,7 @@ hr { border: 0; border-top: 2px dashed #cdbdea; margin: 18px 0; }
 .over p { margin: 2px 0 10px; font-weight: 800; }
 .side { border: 3px solid #cdbdea; border-radius: 14px; padding: 6px; margin-bottom: 8px; opacity: .65; }
 .side.won { border-color: var(--gold); background: #fff3c4; opacity: 1; }
-.people { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+.people { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 4px; }
 .people span { background: var(--c); color: #fff; border-radius: 99px; padding: 1px 16px; font-weight: 800; }
 .saved { font-size: .85rem; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }

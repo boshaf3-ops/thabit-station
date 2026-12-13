@@ -312,7 +312,7 @@ function avatar(seat) {
     s('g', { class: 'count', transform: `translate(${side} -40)` },
       s('rect', { x: -20, y: -26, width: 40, height: 52, rx: 7, fill: '#fff', stroke: DARK[seat], 'stroke-width': 4 }), count),
     s('g', { class: 'secs', transform: `translate(${-side} -40)` }, s('circle', { r: 27 }), secs));
-  return { el, name, count, ring, secs };
+  return { el, name, tag, count, ring, secs };
 }
 
 function buildGame() {
@@ -971,6 +971,9 @@ function render() {
   view.seats.forEach((seat, i) => {
     const a = ui.avatars[i];
     a.name.textContent = i === view.you ? `${seat.name} (أنت)` : `${seat.name}${i === (view.you + 2) % 4 ? ' 🤝' : ''}`;
+    const wide = Math.max(184, Math.min(340, a.name.getComputedTextLength() + 34));   // الشريط على قد الاسم
+    a.tag.setAttribute('x', -wide / 2);
+    a.tag.setAttribute('width', wide);
     a.count.textContent = String(ui.dealing ? ui.dealt[i] : seat.cards);
   });
   renderTurn();

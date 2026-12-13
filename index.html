@@ -229,7 +229,7 @@ footer { margin-top: 24px; padding: 0 16px 96px; text-align: center; color: var(
       <div>
         <h4 id="wins-title">أول فوز ينتظرك</h4>
         <p id="wins-text">إنجازاتك تنحفظ على جهازك.</p>
-        <a class="btn gold" href="games/mosque-road/">العب الآن</a>
+        <a class="btn gold" href="#games">العب الآن</a>
       </div>
     </div>
   </section>
@@ -266,6 +266,8 @@ const CATEGORIES = [
 const GAMES = [
   { name: 'الطريق إلى المسجد', note: 'من الأول إلى السادس', in: ['brain', 'learn', 'contest'],
     path: 'games/mosque-road/', cover: 'games/mosque-road/assets/cover.jpg' },
+  { name: 'سلامو', note: 'لعبة القيم والأخلاق', in: ['learn', 'family', 'contest'],
+    path: 'games/salamo/', cover: 'games/salamo/assets/cover.jpg' },
   { name: 'مغامرات شرعية', note: 'لعبة جديدة', in: ['adventure'], colors: ['#1f6b4a', '#0f2f2a'],
     art: '<circle cx="32" cy="32" r="24"/><path d="M42 22l-6 14-14 6 6-14z"/><path d="M32 8v4M32 52v4M8 32h4M52 32h4"/>' },
   { name: 'ذكاء وتركيز', note: 'لعبة جديدة', in: ['brain'], colors: ['#8a6410', '#2c2410'],
@@ -315,14 +317,18 @@ const chips = CATEGORIES.map(([key, label]) => {
 
 // إنجازات من الحفظ المحلي، تتحدّث لما ترجع من اللعبة
 function showWins() {
-  let stats = {};
-  try { stats = JSON.parse(localStorage.getItem('thabit.mosque-road.stats')) || {}; } catch { /* ما فيه */ }
-  const rows = [[1, 'سهل'], [2, 'وسط'], [3, 'صعب']].filter(([level]) => stats[level]);
+  // كل لعبة تحفظ نتايجها باسم thabit.<مجلدها>.stats
+  const rows = GAMES.filter((game) => game.path).map((game) => {
+    let stats = {};
+    try { stats = JSON.parse(localStorage.getItem(`thabit.${game.path.split('/')[1]}.stats`)) || {}; } catch { /* ما فيه */ }
+    const levels = Object.values(stats);
+    return { name: game.name, won: levels.reduce((sum, l) => sum + l.won, 0), played: levels.reduce((sum, l) => sum + l.played, 0) };
+  }).filter((row) => row.played);
   if (!rows.length) return;
-  const won = rows.reduce((sum, [level]) => sum + stats[level].won, 0);
-  const played = rows.reduce((sum, [level]) => sum + stats[level].played, 0);
+  const won = rows.reduce((sum, row) => sum + row.won, 0);
+  const played = rows.reduce((sum, row) => sum + row.played, 0);
   $('wins-title').textContent = `فزت ${won} من ${played}`;
-  $('wins-text').textContent = rows.map(([level, label]) => `${label}: ${stats[level].won} من ${stats[level].played}`).join(' · ');
+  $('wins-text').textContent = rows.map((row) => `${row.name}: ${row.won} من ${row.played}`).join(' · ');
 }
 showWins();
 addEventListener('pageshow', showWins);
