@@ -11,7 +11,7 @@ const Local = (() => {
   // ثواني الجواب حسب صف السؤال: الأول والثاني قراءتهم أبطأ
   const limitFor = (q) => (QUESTIONS[q].grade <= 2 ? 12.0 : 7.0);
   const GRACE = 0.3;
-  const REVEAL = 2.3;               // عرض نتيجة السؤال اللي قبله
+  const REVEAL = 2.8;               // عرض نتيجة السؤال اللي قبله
   const IDLE = 15.0;
   const TURN = 15.0;                // ثواني التفكير في البطاقة
   const CARD = 0.6;                 // ثواني طيران البطاقة للمسجد
@@ -67,6 +67,7 @@ const Local = (() => {
     static restore(data) {
       const saved = Object.assign(Object.create(Room.prototype), data);
       saved.game = Game.restore(data.game);
+      saved.game.exact = true;               // الألعاب المحفوظة من قبل تمشي على القاعدة الجديدة
       saved.game.pending.forEach((p) => { delete p.due; delete p.extra; delete p.seen; });
       saved.clock = null;
       saved.moving = 0;
@@ -109,6 +110,7 @@ const Local = (() => {
         next[s].forEach((value, i) => {
           const old = this.shown[s][i];
           if (old === value) return;
+          if (old >= 0 && old < LANE && value >= LANE) steps.push(4);      // وقت الألعاب النارية
           if (old < 0 || value < 0) steps.push(2);
           else if (old >= LANE || value >= LANE) steps.push(10);
           else {
@@ -198,7 +200,7 @@ const Local = (() => {
         phase: g.winner === null ? 'play' : 'over',
         turn: g.turn, pos: g.pos, log: g.log, winner: g.winner, hand: g.hands[seat],
         controls: g.controlled(seat), last: g.last_q, table: g.table, round: g.round,
-        trick: g.trick, trick_done: g.trick_done, moves: [], question: null,
+        trick: g.trick, trick_done: g.trick_done, moves: [], question: null, burned: g.burned || null,
         deals: g.deals, hand_no: g.hand_no, starter: g.starter, clock: null,
       };
       const clock = this.decision();
@@ -227,6 +229,7 @@ const Local = (() => {
           Object.assign(question, { options: g.options(item), limit,
             left: Math.max(0, Math.min(left, limit + item.extra)) });
         }
+        if (item.stage === 'choose') question.canMove = g.canReward(item);
         if (item.stage === 'pick' && seat === item.picker) {
           question.targets = g.duelTargets(g.pos, item.answerer).map(([s, i]) => `${s}-${i}`);
         }

@@ -41,9 +41,9 @@
   const cardName = (key) => CARD_NAMES[key] || `تقدّم ${key}`;
 
   class Game {
-    constructor({ grades = [], exact = false, level = 2, ready = false, random = Math.random } = {}) {
+    constructor({ grades = [], exact = true, level = 2, ready = false, random = Math.random } = {}) {
       this.setRandom(random);
-      this.exact = exact;                     // ممر جكارو: العدد بالضبط وبدون قفز
+      this.exact = exact;                     // خانات النهاية مثل الجاكارو: ما تقفز فوق أي قطعة
       this.grades = grades;                   // صفوف الأسئلة، والفاضي = كل الصفوف
       this.pos = range(4).map(() => [HOME, HOME, HOME]);
       this.hands = [[], [], [], []];
@@ -260,7 +260,7 @@
           steps(c, STEP_CARDS[key]);
         } else if (key === 'X') {
           if (this.hands[rightOf(seat)].length) {
-            add(c, 'discard', `احذف بطاقة من يد ${this.names[rightOf(seat)]}`, pos);
+            add(c, 'discard', `احرق بطاقة ${this.names[rightOf(seat)]} ويروح دوره`, pos);
           }
           steps(c, 3);
         } else if (key === 'C') {
@@ -357,9 +357,15 @@
       this.say(`${name}: ${card === label ? label : `${card}، ${label}`}`);
       if (sentHome) this.say(`رجعت ${sentHome === 1 ? 'قطعة' : `${sentHome} قطع`} للبيت`);
       if (this.checkWin()) return;
-      if (move.kind === 'discard') {
-        const victim = rightOf(seat);
-        this.hands[victim].splice(this.randrange(this.hands[victim].length), 1);
+      let skip = null;
+      if (move.kind === 'discard') {            // البطاقة المحروقة هي دوره: ما يلعب هالمرة
+        skip = rightOf(seat);
+        this.hands[skip].splice(this.randrange(this.hands[skip].length), 1);
+        if (!this.table.some((t) => t.seat === skip)) {       // تبين مقلوبة على المسجد
+          this.table.push({ n: this.turns_played + 0.5, seat: skip, key: null, deal: this.deals });
+        }
+        this.burned = { n: this.turns_played, by: seat, seat: skip };
+        this.say(`🔥 احترقت بطاقة ${this.names[skip]} وراح دوره`);
       } else if (move.kind === 'duel') {
         this.ask('duel', rightOf(seat));
       }
@@ -367,7 +373,7 @@
       for (const [s, i] of move.moved) {
         if (team(s) === team(me) && QCELLS.has(this.pos[s][i])) this.ask('station', seat, [s, i]);
       }
-      if (!this.pending.length) this.endTurn();
+      if (!this.pending.length) this.endTurn(skip);
     }
 
     drawQuestion() {
@@ -411,26 +417,33 @@
       this.answers += 1;
       this.last_q = { id: this.answers, turn: this.turns_played, seat, name: who, type: item.type,
         q: q.q, subject: q.subject, grade: q.grade, options: this.options(item),
-        right: item.order.indexOf(0), chosen: choice, correct, timeout: late };
+        right: item.order.indexOf(0), chosen: choice, correct, timeout: late, ruling: null };
       this.say(late ? `انتهى وقت ${who} ⏰` : `${who} جاوب ${correct ? 'صح ✓' : 'غلط ✗'}`);
       if (item.type === 'duel') {
         const targets = this.duelTargets(this.pos, seat);
-        if (correct || !targets.length) { this.nextPending(); return; }
+        if (correct || !targets.length) { this.last_q.ruling = { kind: 'safe' }; this.nextPending(); return; }
         Object.assign(item, { stage: 'pick', picker: this.turn, penalty: DUEL_BACK[q.grade] });
-        if (targets.length === 1) this.pick(id(targets[0]));   // ما فيه إلا قطعة وحدة
+        this.last_q.ruling = { kind: 'pick', picker: this.turn, steps: item.penalty };
+        if (targets.length === 1) {             // ما فيه إلا قطعة وحدة
+          this.last_q.ruling = this.penalize(...targets[0], item.penalty);
+          this.nextPending();
+        }
         return;
       }
       const [s, i] = item.piece;
       const grade = q.grade;
       if (!correct) {
-        this.penalize(s, i, STATION_BACK[grade]);
+        this.last_q.ruling = this.penalize(s, i, STATION_BACK[grade]);
       } else if (grade === 5) {
+        this.last_q.ruling = { kind: 'choose' };
         item.stage = 'choose';
         return;
       } else {
         const next = this.advance(this.pos, s, i, grade, { lethal: grade === 6 });
         // [افتراض] إذا حركة المكافأة ممنوعة تسقط، وما فيه سؤال ثاني من نفس الحركة
         if (next !== null) this.pos = next;
+        this.last_q.ruling = next === null ? { kind: 'blocked' }
+          : { kind: 'forward', steps: grade, lethal: grade === 6 };
       }
       this.nextPending();
     }
@@ -438,19 +451,26 @@
     // جزاء إجباري: ترجع خطوات (أو للبيت). إذا الدائرة مشغولة ترجع أبعد.
     penalize(s, i, steps) {
       const p = this.pos[s][i];
-      if (p < 0 || p >= N) return;
+      if (p < 0 || p >= N) return { kind: 'safe' };
       if (steps !== null) {
-        for (let progress = mod(p - STARTS[s], N) - steps; progress >= 0; progress -= 1) {
+        const from = mod(p - STARTS[s], N);
+        for (let progress = from - steps; progress >= 0; progress -= 1) {
           const cell = (STARTS[s] + progress) % N;
           if (!this.occupant(this.pos, cell)) {
             this.pos[s][i] = cell;
             this.say(`رجعت قطعة ${this.names[s]} للخلف`);
-            return;
+            return { kind: 'back', steps: from - progress };
           }
         }
       }
       this.pos[s][i] = HOME;                  // ما بقى مكان ورا: للبيت
       this.say(`رجعت قطعة ${this.names[s]} للبيت`);
+      return { kind: 'home' };
+    }
+
+    // هل مكافأة «5 خطوات» ممكنة، ولا الطريق مقفول
+    canReward(item) {
+      return this.advance(this.pos, item.piece[0], item.piece[1], 5) !== null;
     }
 
     choose(option) {
@@ -494,7 +514,7 @@
       return false;
     }
 
-    endTurn() {
+    endTurn(skip = null) {
       const thrown = new Set(this.table.map((t) => t.seat));
       this.trick_done = [0, 1, 2, 3].every((s) => thrown.has(s) || !this.hands[s].length);
       if (!this.hands.some((h) => h.length)) {
@@ -507,12 +527,13 @@
       }
       for (let step = 1; step < 5; step++) {
         const s = mod(this.turn - step, 4);   // عكس عقارب الساعة
-        if (this.hands[s].length) {
+        if (s !== skip && this.hands[s].length) {
           if (thrown.has(s)) this.trick_done = true;
           this.turn = s;
           return;
         }
       }
+      if (skip !== null && this.hands[skip].length) this.turn = skip;   // ما بقى أحد غيره عنده بطاقات
     }
 
     // خلص وقت اللاعب: اللعبة تختار بداله
@@ -520,7 +541,7 @@
       if (this.winner !== null) return;
       if (this.pending.length) {
         const item = this.pending[0];
-        if (item.stage === 'choose') this.choose('move');
+        if (item.stage === 'choose') this.choose(this.canReward(item) ? 'move' : 'draw');
         else if (item.stage === 'pick') this.pick(this.bestTarget(item));
         return;
       }
@@ -536,7 +557,7 @@
     // ---------- لاعب آلي ----------
     score(pos, seat) {
       const value = (s) => pos[s].reduce((total, p) => {
-        if (p >= LANE) return total + 70;
+        if (p >= LANE) return total + 70 + 9 * (p - LANE);   // الأعمق أحسن عشان ما تسد على اللي وراها
         if (p === HOME) return total;
         return total + 15 + mod(p - STARTS[s], N) + (p === STARTS[s] ? 8 : 0);
       }, 0);
@@ -556,7 +577,7 @@
         }
         if (!this.bots[seat]) return false;
         if (item.stage === 'choose') {
-          this.choose('move');
+          this.choose(this.canReward(item) ? 'move' : 'draw');
         } else {
           const accuracy = { 1: 0.45, 2: 0.65, 3: 0.85 }[this.levels[seat]];
           const right = item.order.indexOf(0);

@@ -66,10 +66,16 @@ hr { border: 0; border-top: 2px dashed #cdbdea; margin: 18px 0; }
 .board svg { width: 100%; height: 100%; user-select: none; touch-action: manipulation; }
 
 .piece.can { cursor: pointer; }
+.piece.home .token { transform: translateY(8px) scale(.62); }          /* قطع البيت قريبة من بعض */
+.piece.home .hit { r: 34px; }
+.piece .me { display: none; pointer-events: none; }
+.piece.mine:not(.home) .me { display: inline; animation: bob .7s ease-in-out infinite alternate; }
+@keyframes bob { from { transform: translateY(-6px); } to { transform: translateY(8px); } }
 .piece .shine { opacity: 0; pointer-events: none; }
 .piece.can .shine { animation: shine .55s infinite alternate; }
-@keyframes shine { from { opacity: 0; } to { opacity: .65; } }
-.halo { fill: #ffd84d66; stroke: var(--gold); stroke-width: 8; animation: pulse 1s infinite alternate; }
+@keyframes shine { from { opacity: 0; } to { opacity: .42; } }
+.piece.sel .shine { animation: none; opacity: 0; }       /* المختارة تبقى بلونها */
+.halo { r: 60px; fill: #ffd84d66; stroke: var(--gold); stroke-width: 9; animation: pulse 1s infinite alternate; }
 .sel .halo { fill: #98d80888; stroke: var(--lime); animation: none; }
 .ghost { fill: #98d80866; stroke: #fff; stroke-width: 7; stroke-dasharray: 12 9; cursor: pointer; }
 @keyframes pulse { to { stroke-width: 15; } }
@@ -95,6 +101,31 @@ hr { border: 0; border-top: 2px dashed #cdbdea; margin: 18px 0; }
   font-weight: 900; white-space: nowrap; box-shadow: 0 8px 24px #0006; transition: opacity .25s, transform .25s;
 }
 .banner.show { opacity: 1; transform: translate(-50%, -190%) scale(1); }
+.note {
+  position: absolute; left: 50%; top: 58%; transform: translate(-50%, -50%) scale(.7); opacity: 0; pointer-events: none;
+  background: #c23b22; color: #fff; border: 3px solid #fff; border-radius: 99px; padding: 6px 18px; line-height: 1.6;
+  font-weight: 900; white-space: nowrap; box-shadow: 0 8px 24px #0006; transition: opacity .25s, transform .25s;
+}
+.note.show { opacity: 1; transform: translate(-50%, -50%) scale(1.05); }
+.board.shake { animation: shake .7s ease-in-out; }
+@keyframes shake {
+  0%, 100% { transform: translate(0, 0); } 10%, 50%, 80% { transform: translate(-7px, 3px) rotate(-.6deg); }
+  25%, 65% { transform: translate(7px, -3px) rotate(.6deg); } 38% { transform: translate(-4px, -4px); }
+}
+.over { display: none; }
+.over.open {
+  display: flex; position: fixed; inset: 0; z-index: 4; background: #1a0833bb;
+  align-items: center; justify-content: center; padding: 14px;
+}
+.cup { font-size: 3.4rem; line-height: 1.2; }
+.over h2 { font-size: 1.5rem; margin: 2px 0; }
+.over p { margin: 2px 0 10px; font-weight: 800; }
+.side { border: 3px solid #cdbdea; border-radius: 14px; padding: 6px; margin-bottom: 8px; opacity: .65; }
+.side.won { border-color: var(--gold); background: #fff3c4; opacity: 1; }
+.people { display: flex; gap: 8px; justify-content: center; margin-top: 4px; }
+.people span { background: var(--c); color: #fff; border-radius: 99px; padding: 1px 16px; font-weight: 800; }
+.saved { font-size: .85rem; }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
 .hand.dealing .card { visibility: hidden; }
 .hand.deal-in .card { animation: dealIn .4s ease-out both; }
 .hand.deal-in .card:nth-child(2) { animation-delay: .07s; }
@@ -132,7 +163,13 @@ hr { border: 0; border-top: 2px dashed #cdbdea; margin: 18px 0; }
 }
 .question h2 { margin: 6px 0 10px; font-size: 1.2rem; line-height: 1.6; }
 .asker { font-weight: 900; font-size: 1.05rem; color: var(--c); }
-.verdict { font-weight: 900; font-size: 1.4rem; border-radius: 12px; padding: 4px; color: #fff; margin-bottom: 8px; }
+/* عنوان النتيجة وتحته الحكم */
+.verdict { font-weight: 900; font-size: 1.6rem; border-radius: 12px; padding: 6px; color: #fff; margin-bottom: 8px; }
+.verdict small { display: block; font-size: .8rem; font-weight: 700; opacity: .9; }
+.sentence { font-weight: 900; font-size: 1.3rem; background: #fff3c4; border: 3px solid var(--gold); border-radius: 14px; padding: 8px; margin-bottom: 10px; }
+.sentence small { display: block; font-size: .8rem; font-weight: 700; opacity: .75; }
+button.ok { width: 100%; margin-top: 10px; font-size: 1.15rem; }
+.opt small { display: block; font-size: .75rem; font-weight: 500; }
 .verdict.yes { background: #1e8a48; }
 .verdict.no { background: #c23b22; }
 .tag { display: inline-block; background: #ece4fa; color: var(--pur-d); border-radius: 99px; padding: 0 12px; font-size: .8rem; font-weight: 800; }
@@ -145,13 +182,14 @@ hr { border: 0; border-top: 2px dashed #cdbdea; margin: 18px 0; }
 .options { display: flex; flex-direction: column; gap: 8px; }
 .opt { background: #f3eefc; color: var(--ink); border: 3px solid #cdbdea; font-size: 1.05rem; padding: 9px; }
 .opt:disabled { opacity: 1; }
+.opt:disabled:not(.right, .wrong, .dim) small { color: #c23b22; }
 .opt.picked { border-color: var(--pur); background: #e2d5fa; }
 .opt.right { background: #1e8a48; border-color: #1e8a48; color: #fff; }
 .opt.wrong { background: #c23b22; border-color: #c23b22; color: #fff; }
 .opt.dim { opacity: .45; }
 .ruling { font-size: .75rem; background: #fff3c4; border-radius: 12px; padding: 5px 8px; margin-top: 10px; }
 @media (prefers-reduced-motion: reduce) {
-  .piece.can .shine { animation: none; opacity: .6; } .pile { transition: none; } .thrown { transition: none !important; } .halo, .avatar.turn .glow { animation: none; }
+  .board.shake { animation: none; } .piece.can:not(.sel) .shine { animation: none; opacity: .35; } .piece .me { animation: none !important; } .pile { transition: none; } .thrown { transition: none !important; } .halo, .avatar.turn .glow { animation: none; }
 }
 
 /* الكمبيوتر: الخريطة العريضة تاخذ المساحة، واللوحة الجانبية للبطاقات */
