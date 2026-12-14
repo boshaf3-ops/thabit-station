@@ -104,7 +104,7 @@
       this.card = this.pile.shift();
       this.stage = 'show';
       this.thrown += 1;
-      this.table.push({ id: this.thrown, card: this.card, tilt: Math.round(this.random() * 26 - 13), x: this.random() - .5, y: this.random() - .5 });
+      this.table.push({ id: this.thrown, card: this.card, seat: this.turn, tilt: Math.round(this.random() * 26 - 13), x: this.random() - .5, y: this.random() - .5 });
       if (this.table.length > 7) this.table.shift();
       this.say('draw', { card: this.card });
       return this.card;
