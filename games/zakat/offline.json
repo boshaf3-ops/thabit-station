@@ -1,5 +1,5 @@
 {
-  "version": 2,
+  "version": 3,
   "files": [
     "./",
     "index.html",
@@ -37,7 +37,6 @@
     "assets/px/hero.png",
     "assets/px/house.png",
     "assets/px/lock.png",
-    "assets/px/logo.png",
     "assets/px/mosque.png",
     "assets/px/palm.png",
     "assets/px/rain.png",
@@ -55,6 +54,8 @@
     "assets/px/well.png",
     "calculator.js",
     "assets/px/calc.png",
-    "assets/px/bulb.png"
+    "assets/px/bulb.png",
+    "assets/px/title.webp",
+    "assets/px/title-flag.png"
   ]
 }

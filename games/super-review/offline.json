@@ -1,0 +1,31 @@
+{
+  "version": 1,
+  "files": [
+    "./",
+    "index.html",
+    "style.css",
+    "data.js",
+    "app.js",
+    "assets/logo.webp",
+    "assets/cairo.ttf",
+    "assets/cover.jpg",
+    "assets/logo/base.webp",
+    "assets/logo/blue-glow.webp",
+    "assets/logo/blue-core.webp",
+    "assets/logo/bolt-glow.webp",
+    "assets/logo/bolt-core.webp",
+    "assets/logo/top-glow.webp",
+    "assets/logo/top-core.webp",
+    "assets/logo/text.png",
+    "assets/logo/piece-1.webp",
+    "assets/logo/piece-2.webp",
+    "assets/logo/piece-3.webp",
+    "assets/logo/piece-4.webp",
+    "assets/logo/piece-5.webp",
+    "assets/logo/piece-6.webp",
+    "assets/logo/piece-7.webp",
+    "assets/logo/piece-8.webp",
+    "assets/logo/piece-9.webp",
+    "assets/logo/piece-10.webp"
+  ]
+}

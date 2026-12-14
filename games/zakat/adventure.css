@@ -37,7 +37,22 @@ button{font-family:inherit;cursor:pointer}
 @keyframes twinkle{to{opacity:.45}}
 .back{position:absolute;top:10px;right:12px;z-index:3;color:#f6f0e3;font-weight:800;text-decoration:none}
 
-.logo{width:min(168px,34vw,14vh);animation:bob 1s steps(2) infinite alternate}
+/* شعار البداية: الكوينز والكنز يشعّون والعلم يرفرف */
+.zlogo{position:relative;flex:none;width:min(600px,96vw,54vh);aspect-ratio:828/622;animation:bob 1.2s steps(2) infinite alternate;pointer-events:none}
+.zlogo>*{position:absolute}
+.zlogo .zbase{left:0;top:0;width:100%;height:100%;image-rendering:auto}
+.zlogo .halo,.zlogo .gleam,.zlogo .light{aspect-ratio:1;border-radius:50%}
+.zlogo .halo{background:radial-gradient(closest-side,rgba(255,214,70,.95),rgba(255,196,40,.55) 55%,transparent 100%);animation:glow 2.2s ease-in-out var(--d) infinite}
+.zlogo .gleam{background:radial-gradient(closest-side,rgba(255,247,190,.85),rgba(255,226,110,.35) 60%,transparent 100%);mix-blend-mode:screen;animation:glint 2.2s ease-in-out var(--d) infinite}
+.zlogo .light{background:radial-gradient(closest-side,rgba(255,250,200,.95),rgba(255,213,74,.5) 45%,transparent 100%);mix-blend-mode:screen;animation:glow 1.5s ease-in-out infinite}
+.zlogo .flag{background:url(assets/px/title-flag.png) 0 0/800% 100% no-repeat;animation:wave .9s steps(8) infinite}
+.zlogo .spark{width:1.5%;aspect-ratio:1;background:#fff6b0;clip-path:polygon(34% 0,66% 0,66% 34%,100% 34%,100% 66%,66% 66%,66% 100%,34% 100%,34% 66%,0 66%,0 34%,34% 34%);animation:rise 2.4s linear var(--d) infinite}
+@keyframes glow{0%,100%{opacity:.18;scale:.82}50%{opacity:1;scale:1.08}}
+@keyframes glint{0%,100%{opacity:0}50%{opacity:.9}}
+@keyframes wave{to{background-position:114.2857% 0}}
+@keyframes rise{0%{opacity:0;translate:0 0;scale:.6}20%{opacity:1}100%{opacity:0;translate:0 -520%;scale:1.5}}
+@media (max-height:500px){.zlogo{width:min(96vw,60vh)}#title .slogan{display:none}#title .center{padding-top:8px;padding-bottom:40px}#title .ground{height:54px}}
+@media (prefers-reduced-motion:reduce){.zlogo,.zlogo *{animation:none!important}.zlogo .spark,.zlogo .gleam{display:none}}
 @keyframes bob{to{transform:translateY(-8px)}}
 .word{display:block;max-width:94vw;height:auto}
 .word.small{width:min(190px,50vw,19vh)}

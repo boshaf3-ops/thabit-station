@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>المراجعة الخارقة · محطة ثابت</title>
+<meta name="description" content="راجع العلوم الشرعية للصفوف الرابع والخامس والسادس في سبعة مستويات، واكسر رقمك.">
+<meta name="theme-color" content="#0c1540">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="preload" href="assets/logo/base.webp" as="image">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="sky" aria-hidden="true"></div>
+
+<!-- البداية -->
+<main class="screen" id="home">
+  <a class="back" href="../../">‹ محطة ثابت</a>
+  <div class="hero">
+    <h1 class="logo" role="img" aria-label="المراجعة الخارقة">
+      <div class="fx" aria-hidden="true">
+        <img class="glow boltGlow" src="assets/logo/bolt-glow.webp" alt="">
+        <img class="glow topGlow" src="assets/logo/top-glow.webp" alt="">
+        <img class="base" src="assets/logo/base.webp" alt="">
+        <img class="glow blueGlow" src="assets/logo/blue-glow.webp" alt="">
+        <img class="core blueCore" src="assets/logo/blue-core.webp" alt="">
+        <img class="core boltCore" src="assets/logo/bolt-core.webp" alt="">
+        <img class="core topCore" src="assets/logo/top-core.webp" alt="">
+        <div class="shine"></div>
+        <img class="piece zap" src="assets/logo/piece-1.webp" alt="" style="left:8.34%;top:27.61%;width:10.43%;--d:0.00s">
+        <img class="piece zap" src="assets/logo/piece-2.webp" alt="" style="left:31.15%;top:83.78%;width:6.12%;--d:-0.53s">
+        <img class="piece zap" src="assets/logo/piece-3.webp" alt="" style="left:82.61%;top:69.27%;width:8.76%;--d:-1.06s">
+        <img class="piece star" src="assets/logo/piece-4.webp" alt="" style="left:65.23%;top:80.19%;width:7.93%;--d:-1.59s">
+        <img class="piece star" src="assets/logo/piece-5.webp" alt="" style="left:80.67%;top:19.81%;width:4.87%;--d:-2.12s">
+        <img class="piece star" src="assets/logo/piece-6.webp" alt="" style="left:23.23%;top:15.91%;width:4.03%;--d:-2.65s">
+        <img class="piece star" src="assets/logo/piece-7.webp" alt="" style="left:61.20%;top:86.27%;width:3.76%;--d:-3.18s">
+        <img class="piece star" src="assets/logo/piece-8.webp" alt="" style="left:89.43%;top:48.83%;width:3.48%;--d:-3.71s">
+        <img class="piece star" src="assets/logo/piece-9.webp" alt="" style="left:9.46%;top:36.35%;width:3.48%;--d:-4.24s">
+        <img class="piece star" src="assets/logo/piece-10.webp" alt="" style="left:14.05%;top:28.55%;width:3.76%;--d:-4.77s">
+        <svg class="arcs" id="arcs" viewBox="-34 -34 719 641"></svg>
+      </div>
+    </h1>
+    <p class="slogan">راجع دروسك في سبعة مستويات… من المبتدئ إلى الخارق</p>
+    <button class="btn gold huge" id="go">ابدأ اللعب</button>
+    <button class="btn" id="resume" hidden></button>
+  </div>
+  <footer class="credit">من إصدارات نادي ثابت — تصميم الأستاذ محمد الشافعي</footer>
+</main>
+
+<!-- الصف -->
+<main class="screen" id="grade" hidden>
+  <header class="bar"><button class="link" data-go="home">‹ رجوع</button><h2>اختر صفك</h2><span></span></header>
+  <div class="cards" id="grades"></div>
+</main>
+
+<!-- طريقة الاختيار -->
+<main class="screen" id="mode" hidden>
+  <header class="bar"><button class="link" data-go="grade">‹ رجوع</button><h2>شنو تبي تراجع؟</h2><span></span></header>
+  <p class="sub" id="modeGrade"></p>
+  <div class="cards">
+    <button class="pick" data-mode="skills"><b>بالكفايات</b><small>الفقه، العقيدة، الحديث، السيرة</small></button>
+    <button class="pick" data-mode="lessons"><b>بعناوين الدروس</b><small>اختر الدروس اللي تبيها</small></button>
+    <button class="pick" data-mode="book"><b>الكتاب كامل</b><small id="bookInfo"></small></button>
+  </div>
+</main>
+
+<!-- الاختيار -->
+<main class="screen" id="choose" hidden>
+  <header class="bar"><button class="link" data-go="mode">‹ رجوع</button><h2 id="chooseTitle"></h2><span></span></header>
+  <div id="choices"></div>
+  <footer class="sticky">
+    <p id="tally" aria-live="polite"></p>
+    <button class="btn gold huge" id="next" disabled>التالي</button>
+  </footer>
+</main>
+
+<!-- قبل الانطلاق -->
+<main class="screen" id="ready" hidden>
+  <header class="bar"><button class="link" id="readyBack">‹ رجوع</button><h2>جاهز؟</h2><span></span></header>
+  <section class="panel">
+    <p class="what" id="readyWhat"></p>
+    <p class="count" id="readyCount"></p>
+    <ol class="ladder" id="readyLadder"></ol>
+    <p class="best" id="readyBest"></p>
+    <p class="calm">ما له داعي تستعجل. الوقت ينحسب عشان تكسر رقمك، وإذا غلطت يوقف الوقت لين تقرا الصح، ويرجع لك السؤال بعدين.</p>
+  </section>
+  <button class="btn gold huge" id="start">انطلق</button>
+</main>
+
+<!-- المراجعة -->
+<main class="screen" id="play" hidden>
+  <header class="hud">
+    <button class="link" id="quit">‹ وقفة</button>
+    <div class="clock" role="timer" aria-label="الوقت"><i></i><b id="clock" dir="ltr">0:00</b></div>
+    <button class="link sound" type="button"></button>
+  </header>
+  <div class="progress">
+    <p><b id="levelName"></b><span id="doneCount"></span></p>
+    <ol class="steps" id="steps" aria-hidden="true"></ol>
+  </div>
+  <article class="qcard" id="qcard">
+    <p class="tag" id="tag"></p>
+    <p class="qtext" id="qtext"></p>
+  </article>
+  <div class="options" id="options"></div>
+  <div class="after" id="after" hidden>
+    <p id="verdict" aria-live="assertive"></p>
+    <button class="btn gold huge" id="cont">فهمت، التالي</button>
+  </div>
+</main>
+
+<!-- النهاية -->
+<main class="screen" id="finish" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <img class="mini" src="assets/logo.webp" alt="" width="651" height="573">
+  <h2>مبروك! أنهيت المراجعة الخارقة</h2>
+  <p class="time" id="finishTime"></p>
+  <p class="record" id="record"></p>
+  <p class="stats" id="stats"></p>
+  <div class="row">
+    <button class="btn gold huge" id="again">أعيدها بأسئلة جديدة</button>
+    <button class="btn" id="fresh">اختيار جديد</button>
+    <a class="btn" href="../../">محطة ثابت</a>
+  </div>
+  <details class="misses" id="misses">
+    <summary></summary>
+    <ul id="missList"></ul>
+  </details>
+</main>
+
+<div class="levelup" id="levelup" hidden><div><span>ارتقيت!</span><b></b></div></div>
+
+<script src="data.js"></script>
+<script src="app.js"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>

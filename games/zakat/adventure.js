@@ -396,7 +396,5 @@ $('#spots').onclick = (e) => { const b = e.target.closest('.spot'); if (b) goTo(
 addEventListener('hashchange', route);
 addEventListener('pageshow', (e) => { if (e.persisted) route(); });
 
-window.pixelText($('#word1'), 'مغامرة', 20, '#f6f0e3', '#1d1a2e');
-window.pixelText($('#word2'), 'حاسبة الزكاة', 28, '#f6bd2c', '#1d1a2e');
 route();
 })();
