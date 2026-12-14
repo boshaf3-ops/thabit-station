@@ -1,6 +1,7 @@
 /* شاشات «مغامرة حاسبة الزكاة»: البداية ← المقدمة ← الخريطة ← التتويج */
 (function () {
 'use strict';
+window.thabitBusy = () => false; // البداية والخريطة تتحدّث بأمان، والتقدّم محفوظ
 const Z = window.ZG;
 const { WORLDS, SIZE, FIRST, MAX_STARS, ar, nStars, el } = Z;
 const $ = (s) => document.querySelector(s);

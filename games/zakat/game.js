@@ -411,6 +411,7 @@ function play(w, i) {
   card.hidden = true;
   card.querySelector('button').onclick = () => { card.hidden = true; };
   $('#ansp .qrow').after(card);
+  window.thabitBusy = () => !!run && !$('#end'); // ما نحدّث الصفحة في نص المرحلة
   start(w, i);
 }
 
