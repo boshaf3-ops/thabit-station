@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>سين جيم الشرعيات · محطة ثابت</title>
+<meta name="description" content="مسابقة بين فريقين في العلوم الشرعية والقرآن الكريم للصفوف من الأول إلى السادس.">
+<meta name="theme-color" content="#35107a">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- البداية -->
+<main class="screen" id="home">
+  <a class="back" href="../../">‹ محطة ثابت</a>
+  <div class="hero">
+    <div class="logo-slot big"></div>
+    <h1 class="sr">سين جيم الشرعيات</h1>
+    <p class="slogan">مسابقة الفريقين في العلوم الشرعية والقرآن الكريم</p>
+    <div class="row">
+      <button class="btn gold huge" id="new">مسابقة جديدة</button>
+      <button class="btn huge" id="resume" hidden>كمّل المسابقة</button>
+    </div>
+    <details class="how">
+      <summary>شلون نلعب؟</summary>
+      <ol>
+        <li>فريقين، وكل فريق يختار ثلاث فئات.</li>
+        <li>الفريق اللي عليه الدور يختار سؤال: ٢٠٠ أو ٤٠٠ أو ٦٠٠.</li>
+        <li>عنده دقيقة يتشاور ويجاوب. إذا ما عرف ينتقل الدور للفريق الثاني بنص دقيقة.</li>
+        <li>المعلم يظهر الإجابة ويحدد منو جاوب صح.</li>
+        <li>لكل فريق ثلاث مساعدات، كل وحدة مرة وحدة.</li>
+      </ol>
+    </details>
+  </div>
+</main>
+
+<!-- التجهيز -->
+<main class="screen" id="setup" hidden>
+  <header class="bar">
+    <button class="link" data-go="home">‹ رجوع</button>
+    <h2>جهّزوا المسابقة</h2>
+    <span></span>
+  </header>
+  <div class="teams-input">
+    <label class="team-field t0"><span>الفريق الأول</span><input id="name0" maxlength="18" value="الفريق الأصفر"></label>
+    <label class="team-field t1"><span>الفريق الثاني</span><input id="name1" maxlength="18" value="الفريق الوردي"></label>
+  </div>
+  <div class="chips" id="ranges" role="group" aria-label="الصفوف">
+    <button data-range="all">كل الصفوف</button>
+    <button data-range="low">الأول إلى الثالث</button>
+    <button data-range="high">الرابع إلى السادس</button>
+  </div>
+  <p class="pick-turn" id="pickTurn" aria-live="polite"></p>
+  <div class="cats" id="cats"></div>
+  <footer class="row sticky">
+    <button class="btn" id="random">اختيار عشوائي</button>
+    <button class="btn gold huge" id="start" disabled>ابدأ المسابقة</button>
+  </footer>
+</main>
+
+<!-- اللوحة -->
+<main class="screen" id="board" hidden>
+  <header class="scores">
+    <section class="team t0" data-team="0"></section>
+    <div class="middle">
+      <div class="logo-slot mini"></div>
+      <p class="turn" id="turn" aria-live="polite"></p>
+    </div>
+    <section class="team t1" data-team="1"></section>
+  </header>
+  <div class="grid" id="grid"></div>
+  <footer class="tools">
+    <button class="link" data-go="home">القائمة</button>
+    <button class="link sound" type="button"></button>
+    <button class="link" id="finish">إنهاء المسابقة</button>
+  </footer>
+</main>
+
+<!-- السؤال -->
+<main class="screen" id="question" hidden>
+  <header class="qhead">
+    <span class="tag" id="qcat"></span>
+    <span class="points" id="qpts"></span>
+    <span class="tag" id="qgrade"></span>
+  </header>
+  <p class="who" id="who" aria-live="polite"></p>
+  <div class="card3d" id="card">
+    <div class="qpic" id="qpic" hidden></div>
+    <p class="qtext" id="qtext"></p>
+    <div class="answer" id="answer" hidden>
+      <span>الإجابة</span>
+      <p id="atext"></p>
+    </div>
+  </div>
+  <div class="timer" id="timer"><b id="secs">٦٠</b></div>
+  <div class="row" id="asking">
+    <button class="btn" data-help="two">جاوب جوابين</button>
+    <button class="btn" data-help="think">استشارة (+٣٠ ثانية)</button>
+    <button class="btn" id="pass">انتقل الدور</button>
+    <button class="btn gold huge" id="reveal">أظهر الإجابة</button>
+  </div>
+  <div class="judge" id="judge" hidden>
+    <p>منو جاوب صح؟</p>
+    <div class="row">
+      <button class="btn huge t0" data-win="0"></button>
+      <button class="btn huge t1" data-win="1"></button>
+      <button class="btn huge" data-win="none">ولا فريق</button>
+    </div>
+  </div>
+</main>
+
+<!-- الفائز -->
+<main class="screen" id="winner" hidden>
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+  <div class="hero">
+    <div class="trophy" aria-hidden="true"></div>
+    <h2 id="winTitle"></h2>
+    <p class="final" id="winScore"></p>
+    <div class="row">
+      <button class="btn gold huge" id="again">مسابقة جديدة</button>
+      <a class="btn huge" href="../../">محطة ثابت</a>
+    </div>
+  </div>
+</main>
+
+<script src="questions.js"></script>
+<script src="bank-g6.js"></script>
+<script src="bank-g5.js"></script>
+<script src="bank-g4.js"></script>
+<script src="bank-g123.js"></script>
+<script src="pictures.js"></script>
+<script src="logo.js"></script>
+<script src="app.js"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>

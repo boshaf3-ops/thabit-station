@@ -1,0 +1,21 @@
+{
+  "version": 1,
+  "files": [
+    "./",
+    "index.html",
+    "style.css",
+    "questions.js",
+    "bank-g6.js",
+    "bank-g5.js",
+    "bank-g4.js",
+    "bank-g123.js",
+    "pictures.js",
+    "logo.js",
+    "app.js",
+    "assets/logo.png",
+    "assets/logo-purple.webp",
+    "assets/logo-yellow.webp",
+    "assets/logo-mark.webp",
+    "assets/cover.jpg"
+  ]
+}
