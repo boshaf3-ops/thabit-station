@@ -1,0 +1,80 @@
+/* إضافات صفحة «الذهب والفضة والنقود» */
+[hidden]{display:none!important}
+#farm.on{grid-template-rows:250px 1fr}
+.scene{background:linear-gradient(var(--sky1),var(--sky2) 68%,#C9A06A 68%,#B78A52)}
+.story{left:170px;right:14px}
+.count-badge{top:auto;bottom:10px;left:auto;right:12px;font-size:34px}
+.count-badge small{margin-inline-start:6px}
+.house{left:2%;bottom:5%;width:15%}
+.hoard{position:absolute;left:20%;right:24%;bottom:54px;height:96px;display:flex;flex-wrap:wrap-reverse;justify-content:center;align-content:flex-start;gap:2px 6px;direction:ltr}
+.hoard img{width:86px;height:56px;object-fit:contain}
+.meter{position:absolute;left:22%;right:26%;bottom:8px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.meter .bar{position:relative;width:100%;height:16px;border-radius:9px;background:rgba(255,255,255,.85);border:2px solid var(--navy);overflow:hidden;direction:rtl}
+.meter i{position:absolute;inset-block:0;right:0;background:var(--bur)}
+.meter.ok i{background:var(--good)}
+.meter .mark{position:absolute;inset-block:0;right:50%;width:4px;margin-right:-2px;background:var(--navy)}
+.meter span{font-weight:800;font-size:14px;background:var(--paper);border-radius:10px;padding:0 10px;line-height:1.5}
+
+.kind{font-size:19px}
+.field-row{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px}
+.field-row>span{flex:1;line-height:1.25}
+.field-row small{display:block;font-size:12.5px;font-weight:600;color:#5b5b70}
+.field-row input{width:170px;height:44px;text-align:center;direction:ltr;font-family:var(--f-display);font-weight:900;font-size:28px;color:var(--bur);border:3px solid var(--navy);border-radius:14px;background:var(--ivory);padding:0 4px}
+.nisab{margin:0;background:var(--ivory);border-radius:12px;padding:6px 10px;text-align:center;font-weight:700;font-size:17px;line-height:1.5}
+.nisab b{color:var(--bur);white-space:nowrap}
+.answer{font-size:20px}
+.answer>span{flex:none}
+.answer input{flex:1;width:auto;min-width:0;height:52px;background:var(--paper)}
+.answer em{font-style:normal;min-width:50px}
+.show{border:2px dashed var(--bur);background:transparent;color:var(--bur);border-radius:14px;padding:3px;font-weight:800;font-size:16px}
+.fb.how{background:var(--navy)}
+.fb .why{overflow:auto;font-size:16.5px}
+.fb .why ol{margin:0;padding-inline-start:20px}
+.fb .why p{margin:0 0 4px}
+.fb h3{font-size:28px}
+
+/* الآلة الحاسبة */
+.calc-btn{display:flex;align-items:center;justify-content:center;gap:8px;border:3px solid #1d1a2e;background:#8fd9a8;color:#1d1a2e;font-family:inherit;font-weight:900;font-size:19px;padding:3px 10px;cursor:pointer;box-shadow:0 4px 0 #1d1a2e}
+.calc-btn img{width:26px;height:30px;object-fit:contain}
+.calc-btn:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a2e}
+/* على الشاشة الكبيرة: تغطي النص اليمين (مكان الإعدادات أو النقاط) */
+.calc{position:absolute;grid-column:1/2;grid-row:2/3;inset:0;z-index:15;display:flex;flex-direction:column;gap:7px;background:#2b2b45;border:4px solid #1d1a2e;padding:8px 10px 10px;color:#f6f0e3;outline:0;animation:calcIn .2s ease-out}
+@keyframes calcIn{from{transform:translateY(24px);opacity:0}}
+.calc-head{display:flex;align-items:center;justify-content:space-between}
+.calc-head b{font-weight:900;color:#f6bd2c;font-size:17px}
+.calc-head button{background:transparent;border:2px solid #f6f0e3;color:#f6f0e3;font-family:inherit;font-weight:800;padding:0 12px;cursor:pointer}
+.calc-screen{background:#c9f0c4;border:3px solid #1d1a2e;color:#1d1a2e;padding:2px 10px;text-align:right;line-height:1.35}
+.calc-screen small{display:block;height:20px;font-size:14px;font-weight:700;color:#2f6b45;overflow:hidden;white-space:nowrap}
+.calc-screen output{display:block;height:40px;font-size:30px;font-weight:900;white-space:nowrap;overflow:hidden}
+.calc-screen output.long{font-size:20px}
+.calc-keys{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(5,1fr);gap:6px}
+.calc-keys button{min-height:0;border:3px solid #1d1a2e;background:#f6f0e3;color:#1d1a2e;font-family:inherit;font-weight:900;font-size:25px;line-height:1;padding:0;cursor:pointer;box-shadow:inset 0 -4px 0 #c9b893;touch-action:manipulation}
+.calc-keys button:active{transform:translateY(2px);box-shadow:none}
+.calc-keys .op{background:#f6bd2c;box-shadow:inset 0 -4px 0 #b5780f}
+.calc-keys .clear{background:#f3a2ae;box-shadow:inset 0 -4px 0 #c96b7c;font-size:19px}
+.calc-keys .eq{grid-row:span 2;background:#8fd9a8;box-shadow:inset 0 -4px 0 #2f9e6a}
+.calc-keys .zero{grid-column:span 2}
+.calc-put{border:3px solid #1d1a2e;background:#2f9e6a;color:#fff;font-family:inherit;font-weight:900;font-size:17px;padding:3px;cursor:pointer}
+.calc-put:disabled{opacity:.45;cursor:default}
+/* الشاشة الصغيرة: نص الشاشة من تحت، والمسألة تبقى فوق */
+@media (max-width:900px),(max-height:560px){
+  .calc{position:fixed;inset:auto 0 0 0;margin:0 auto;max-width:480px;height:max(52vh,400px);border-bottom:0;box-shadow:0 -6px 0 rgba(13,11,24,.45)}
+  body.calc-open{padding-bottom:max(52vh,400px)}
+}
+@media (max-width:900px) and (max-height:700px){
+  .calc{gap:5px;padding:5px 8px 7px}
+  .calc-screen small{height:16px;font-size:12px}
+  .calc-screen output{height:32px;font-size:24px}
+  .calc-keys{gap:4px}
+  .calc-keys button{font-size:21px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.22)}
+}
+/* الجوال بالعرض: على جنب */
+@media (max-height:560px) and (orientation:landscape){
+  .calc{inset:0 auto 0 0;width:300px;height:auto;margin:0;gap:4px;padding:5px 8px}
+  body.calc-open{padding-bottom:0;padding-left:300px}
+  .calc-screen small{height:16px;font-size:12px}
+  .calc-screen output{height:30px;font-size:22px}
+  .calc-keys{gap:4px}
+  .calc-keys button{font-size:19px}
+}
+@media (prefers-reduced-motion:reduce){.calc{animation:none}}

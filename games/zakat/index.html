@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>مغامرة حاسبة الزكاة · محطة ثابت</title>
+<meta name="description" content="لعبة تعليمية: مغامرة بخمس عوالم تتعلّم فيها حساب زكاة الفضة والذهب والنقود والزروع والأنعام.">
+<meta name="theme-color" content="#1d1a2e">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="adventure.css">
+</head>
+<body data-zk="hub">
+
+<!-- شاشة البداية -->
+<section class="screen night" id="title" hidden>
+  <a class="back" href="../../">‹ محطة ثابت</a>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="center">
+    <img class="logo" src="assets/px/logo.png" alt="">
+    <h1 class="sr">مغامرة حاسبة الزكاة</h1>
+    <canvas class="word small" id="word1" aria-hidden="true"></canvas>
+    <canvas class="word big" id="word2" aria-hidden="true"></canvas>
+    <p class="slogan">احسبها صح… وطهّر مالك</p>
+    <div class="modes">
+      <button class="btn huge" id="start">المغامرة</button>
+      <a class="btn huge ghost" id="training" href="#train">التدريب</a>
+    </div>
+    <button class="plain" id="fresh" hidden>ابدأ المغامرة من جديد</button>
+  </div>
+  <div class="ground" aria-hidden="true">
+    <img class="g-house" src="assets/px/house.png" alt="">
+    <div class="hero walk"></div>
+    <img class="g-sheep" src="assets/px/sheep.png" alt="">
+    <img class="g-camel" src="assets/px/camel.png" alt="">
+  </div>
+</section>
+
+<!-- التدريب: الحاسبة -->
+<section class="screen night" id="train" hidden>
+  <a class="back" href="./">‹ الرئيسية</a>
+  <div class="sky" aria-hidden="true"></div>
+  <div class="center">
+    <h1 class="heading">التدريب</h1>
+    <p class="slogan">حاسبة الزكاة: اكتب مثالك أو خذ مسألة عشوائية، بدون نقاط</p>
+    <div class="calcs">
+      <a href="money.html"><span><img src="assets/px/silver.png" alt=""><img src="assets/px/gold.png" alt=""><img src="assets/px/cash.png" alt=""></span>الفضة والذهب والنقود</a>
+      <a href="zuru.html"><span><img src="assets/px/crop-wheat.png" alt=""><img src="assets/px/crop-dates.png" alt=""><img src="assets/px/crop-grape.png" alt=""></span>الزروع والثمار</a>
+      <a href="anaam.html"><span><img src="assets/px/camel.png" alt=""><img src="assets/px/cow.png" alt=""><img src="assets/px/sheep.png" alt=""></span>الأنعام</a>
+    </div>
+    <a class="btn" href="#map">روح للمغامرة</a>
+  </div>
+</section>
+
+<!-- المقدمة المتحركة -->
+<section class="screen night" id="intro" hidden>
+  <button class="skip" id="skip">تخطّي</button>
+  <div class="center">
+    <p class="sr" aria-live="polite">الزكاة فيها: الفضة، والذهب، والنقود، والزروع، والأنعام.</p>
+    <canvas class="word big drop" id="zword" aria-hidden="true"></canvas>
+    <p class="has" aria-hidden="true">فيها…</p>
+    <ul class="items" aria-hidden="true">
+      <li style="--d:1.4s"><img src="assets/px/silver.png" alt=""><span>الفضة</span></li>
+      <li style="--d:2.1s"><img src="assets/px/gold.png" alt=""><span>الذهب</span></li>
+      <li style="--d:2.8s"><img src="assets/px/cash.png" alt=""><span>النقود</span></li>
+      <li style="--d:3.5s"><img src="assets/px/crop-wheat.png" alt=""><span>الزروع</span></li>
+      <li style="--d:4.2s"><img src="assets/px/sheep.png" alt=""><span>الأنعام</span></li>
+    </ul>
+    <p class="call">خمسة عوالم… اجمع النجوم وافتح البوابات! ومعك تلميحتين هدية.</p>
+    <button class="btn huge late" id="go">يلا!</button>
+  </div>
+  <div class="ground" aria-hidden="true"><div class="hero run"></div></div>
+</section>
+
+<!-- الخريطة -->
+<section class="screen" id="map" hidden>
+  <header class="bar">
+    <a href="./" class="home">الرئيسية</a>
+    <strong>مغامرة حاسبة الزكاة</strong>
+    <span class="count"><img src="assets/px/bulb.png" alt="تلميحات"> <b id="hints"></b> <img src="assets/px/star.png" alt="نجوم"> <b id="stars"></b></span>
+  </header>
+  <div class="world-map" id="worldMap">
+    <canvas id="ground" width="192" height="1312" aria-hidden="true"></canvas>
+    <div id="spots"></div>
+  </div>
+  <a class="btn practice" href="#train">التدريب</a>
+  <div class="toast" id="toast" role="status" hidden></div>
+</section>
+
+<!-- التتويج -->
+<section class="screen night" id="win" hidden>
+  <div class="center">
+    <canvas class="word big" id="winWord" role="img" aria-label="مبروك"></canvas>
+    <div class="podium">
+      <img class="cup" src="assets/px/trophy.png" alt="">
+      <div class="hero jump" role="img" aria-label="البطل ينط من الفرح"></div>
+    </div>
+    <p class="done" id="doneText"></p>
+    <div class="percent"><i id="percentBar"></i><b id="percent"></b></div>
+    <p id="winStars"></p>
+    <a class="btn huge" href="#map">ارجع للخريطة</a>
+    <a class="btn ghost" href="../../">محطة ثابت</a>
+  </div>
+</section>
+
+<div class="sheet" id="sheet" hidden></div>
+
+<script src="pixel.js"></script>
+<script src="game.js"></script>
+<script src="adventure.js"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>

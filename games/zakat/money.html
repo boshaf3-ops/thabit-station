@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زكاة الذهب والفضة والنقود · حاسبة الزكاة</title>
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<link rel="stylesheet" href="base.css">
+<link rel="stylesheet" href="calc.css">
+<link rel="stylesheet" href="zakat.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body data-zk="money">
+<div id="stage">
+<div class="app">
+  <header>
+    <a class="brand" href="./">حاسبة الزكاة</a>
+    <nav class="tabs" aria-label="نوع الزكاة"><a href="anaam.html">الأنعام</a><a href="zuru.html">الزروع والثمار</a><a href="money.html" aria-current="page">الذهب والفضة والنقود</a></nav>
+    <div class="seg hs" id="lv" role="group" aria-label="طريقة العرض">
+      <button data-l="1" aria-pressed="true">حيّة</button>
+      <button data-l="2" aria-pressed="false">مخفية</button>
+    </div>
+    <button class="hbtn" id="rnd">مسألة عشوائية</button>
+  </header>
+  <main>
+    <section class="view on" id="farm">
+      <div class="scene" id="scene">
+        <div class="story" id="story"></div>
+        <div class="count-badge" id="badge"></div>
+        <div class="hoard" id="hoard"></div>
+        <div class="meter" id="meter">
+          <div class="bar"><i id="fill"></i><b class="mark"></b></div>
+          <span id="mtext"></span>
+        </div>
+        <div class="house" id="house">
+          <img src="assets/px/house.png" alt="">
+          <span class="tag">بيت المستحق</span>
+        </div>
+      </div>
+
+      <div class="panel" id="ctrl">
+        <div class="kinds" id="kinds"></div>
+        <label class="field-row" id="priceRow"><span>سعر جرام الذهب اليوم<small>اكتب سعر اليوم بالدينار</small></span>
+          <input id="price" type="text" inputmode="decimal" autocomplete="off"></label>
+        <label class="field-row"><span id="amtName"></span>
+          <input id="amt" type="text" inputmode="decimal" autocomplete="off"></label>
+        <div class="chips" id="chips"></div>
+        <div class="pair">
+          <div class="f"><span>المالك</span>
+            <div class="sw" id="swMuslim"><button data-v="1">مسلم</button><button data-v="0">غير مسلم</button></div></div>
+          <div class="f"><span>المال</span>
+            <div class="sw" id="swSecond"><button data-v="1">ملكه</button><button data-v="0">أمانة لغيره</button></div></div>
+        </div>
+        <div class="f"><span>الحول: كم شهرًا مرّ على بلوغه النصاب؟</span>
+          <div class="hawl"><input type="range" id="months" aria-label="الأشهر" min="0" max="12" value="12"><output id="mtxt"></output></div></div>
+      </div>
+
+      <div class="panel" id="ansp">
+        <div class="qrow"><h2>كم الزكاة الواجبة؟</h2></div>
+        <div class="conds" id="conds"></div>
+        <p class="nisab" id="nisab"></p>
+        <label class="field-row answer"><span>الزكاة</span>
+          <input id="ans" type="text" inputmode="decimal" autocomplete="off" placeholder="؟"><em id="unit"></em></label>
+        <button class="show" id="show">أرني الحساب خطوة خطوة</button>
+        <div class="toast" id="toast" hidden></div>
+        <div class="acts">
+          <button class="none" id="none" aria-pressed="false">لا زكاة عليه</button>
+          <button class="give" id="give">صحّح إجابتي</button>
+        </div>
+        <div class="fb" id="fb" hidden aria-live="assertive"></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+<script src="calc.js"></script>
+<script src="calculator.js"></script>
+<script src="game.js"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+/* شكل ألعاب البكسل لصفحات المسائل. يتحمّل آخر شي فوق تنسيق الصفحة. */
+img{image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+
+/* زوايا مربعة وظل صلب بدل الحواف الدائرية */
+.panel,.scene,.story,.count-badge,.kind,.crop,.wbtn,.cond,.arow,.cb,.chip,.sw,.seg,.none,.give,.show,.toast,.fb,.fb button,.fb .ln,.fb .why,.nisab,
+#cnt,#kg,.amtrow input,.field-row input,.house .tag,.costtag,.tabs a,.hbtn,.field,.meter .bar,.meter span,.dots li,.nums div,.plus,.end .card,.end .btn{border-radius:0!important}
+.panel,.scene{border-color:#1d1a2e;border-width:4px;box-shadow:0 5px 0 rgba(29,26,46,.45)}
+.story{border-width:4px;box-shadow:0 4px 0 rgba(29,26,46,.35)}
+.kind,.crop,.wbtn,.cb,.none,.give,.tabs a[aria-current="page"],header .hbtn{box-shadow:0 4px 0 #1d1a2e}
+.give,header .hbtn{box-shadow:inset 0 4px 0 #ffe48a,inset 0 -4px 0 #b5780f,0 4px 0 #1d1a2e}
+.kind:active,.crop:active,.wbtn:active,.cb:active,.none:active,.give:active{transform:translateY(3px);box-shadow:0 1px 0 #1d1a2e}
+header{border-bottom:5px solid #0d0b18}
+
+/* السماء والأرض مربعات مثل الخريطة */
+.scene{background:linear-gradient(#8fd8ec 0 30%,#b9e8f3 30% 46%,transparent 46%),repeating-conic-gradient(#9fd06f 0 25%,#93c562 0 50%) 0 0/32px 32px!important}
+body[data-zk="money"] .scene{background:linear-gradient(#8fd8ec 0 45%,#b9e8f3 45% 68%,transparent 68%),repeating-conic-gradient(#cbc3da 0 25%,#bfb6d0 0 50%) 0 0/32px 32px!important}
+.hill,.ground{display:none}
+.sun{border-radius:0!important;width:44px;height:44px;box-shadow:0 0 0 8px #ffe48a}
+.fence{border-radius:0;border:6px dotted #9a6234}
+
+/* الرسومات */
+.animal img{animation:hop .9s steps(2) infinite alternate}
+@keyframes hop{to{transform:translateY(-3px)}}
+.cloud{image-rendering:pixelated}
+.truck .tk{position:absolute;left:0;top:0;width:128px}
+.well img,.truck img{width:100%}
+.stars img{width:1em;height:auto}
+.hud small#hudWorld{font-weight:900;font-size:15px;color:#8fd9a8}
+.end .stars{font-size:52px}
+.end .btn{width:100%;border:4px solid #1d1a2e;background:#f6bd2c;color:#1d1a2e;padding:6px;font-family:inherit;font-size:21px;font-weight:900;text-decoration:none;box-shadow:inset 0 4px 0 #ffe48a,inset 0 -4px 0 #b5780f,0 4px 0 #1d1a2e}
+.end .btn.ghost{background:#f6f0e3;box-shadow:inset 0 -4px 0 #c9b893,0 4px 0 #1d1a2e}
+.end .note{font-size:15px}
+@media (max-width:900px),(max-height:560px){.hud small#hudWorld{font-size:13px}}
+
+/* التلميح */
+.hint-btn{display:flex;align-items:center;gap:5px;flex:none;border:3px solid #1d1a2e;background:#ffe48a;color:#1d1a2e;font-family:inherit;font-weight:900;font-size:16px;padding:0 10px;cursor:pointer;box-shadow:0 3px 0 #1d1a2e}
+.hint-btn:active{transform:translateY(2px);box-shadow:0 1px 0 #1d1a2e}
+.hint-btn img{width:18px;height:20px;object-fit:contain}
+.hint-btn b{min-width:22px;background:#1d1a2e;color:#ffe48a;padding:0 5px;line-height:1.5}
+.hint-btn.empty{background:#d8d2c4}
+.hint-card{position:absolute;top:56px;left:10px;right:10px;z-index:8;background:#fff6c9;border:4px solid #1d1a2e;box-shadow:0 6px 0 rgba(29,26,46,.5);padding:8px 12px;text-align:center}
+.hint-card p{margin:0 0 6px;font-weight:800;font-size:18px;line-height:1.6;color:#2b2b45}
+.hint-card button{border:3px solid #1d1a2e;background:#f6bd2c;font-family:inherit;font-weight:900;font-size:16px;padding:0 22px;cursor:pointer}
+.end .gift{display:flex;align-items:center;justify-content:center;gap:6px;margin:2px 0;font-weight:900;color:#8a5a00;font-size:17px}
+.end .gift img{width:22px}
+@media (prefers-reduced-motion:reduce){.animal img{animation:none!important}}

@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>زكاة الأنعام · حاسبة الزكاة</title>
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="apple-touch-icon" href="../../assets/icon-180.png">
+<link rel="manifest" href="../../manifest.webmanifest">
+<style>
+/* منصة ثابتة بنسبة ٤:٣ (١٠٢٤×٧٦٨) مثل شريحة PowerPoint، تُكبَّر أو تُصغَّر لتملأ السبورة كاملة دون تمطيط */
+:root{
+  --navy:#2B2B45; --bur:#7A1F36; --ivory:#F6F0E3; --gold:#F6B02A; --paper:#FFFFFF;
+  --sage:#B7C98A; --sage-d:#8FA866; --sky1:#FBF1D6; --sky2:#F7DDA0;
+  --good:#1E7B4F; --bad:#B3261E;
+  --f-display:"Lalezar","Tajawal",sans-serif; --f-body:"Tajawal","Segoe UI",Tahoma,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#14142A;color:var(--navy);font-family:var(--f-body);font-size:18px;overflow:hidden}
+button,input{font-family:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--bur);outline-offset:2px}
+#stage{position:absolute;left:50%;top:50%;width:1024px;height:768px;transform-origin:center center;background:var(--ivory);overflow:hidden}
+.app{height:100%;display:flex;flex-direction:column}
+header{height:56px;flex:none;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--navy);color:var(--ivory)}
+header h1{font-family:var(--f-display);font-weight:400;font-size:30px;margin:0;color:var(--gold);white-space:nowrap}
+.seg{display:flex;border:2px solid var(--ivory);border-radius:20px;overflow:hidden}
+.seg button{border:0;background:transparent;color:var(--ivory);padding:3px 13px;font-size:17px;font-weight:700;white-space:nowrap}
+.seg button[aria-selected="true"],.seg button[aria-pressed="true"]{background:var(--gold);color:var(--navy)}
+.hs{margin-inline-start:auto}
+.hbtn{border:2px solid var(--gold);background:transparent;color:var(--gold);border-radius:20px;padding:3px 14px;font-size:17px;font-weight:800;white-space:nowrap}
+.hbtn:hover,.hbtn[aria-pressed="true"]{background:var(--gold);color:var(--navy)}
+#t-class.on{background:var(--ivory);color:var(--navy);border-color:var(--ivory)}
+main{flex:1;min-height:0;position:relative}
+.view{position:absolute;inset:0;display:none;padding:10px}
+.view.on{display:block}
+
+/* ---------- المزرعة ---------- */
+#farm.on{display:grid;grid-template-columns:1fr 1fr;grid-template-rows:292px 1fr;gap:10px}
+.scene{grid-column:1/-1;position:relative;border-radius:20px;overflow:hidden;border:3px solid var(--navy);background:linear-gradient(var(--sky1),var(--sky2) 46%,var(--sage) 46%)}
+.sun{position:absolute;top:10px;inset-inline-start:14px;width:62px;height:62px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 12px rgba(246,176,42,.28)}
+.hill{position:absolute;bottom:50%;width:60%;height:22%;background:var(--sage-d);border-radius:50% 50% 0 0}
+.hill.a{inset-inline-end:-6%} .hill.b{inset-inline-start:-8%;width:55%;height:17%;background:#A5BB78}
+.ground{position:absolute;inset:46% 0 0 0;background:var(--sage)}
+.fence{position:absolute;inset:44% 1.5% 2.5% 21%;border:4px dashed rgba(122,31,54,.55);border-radius:18px;pointer-events:none}
+.pasture{position:absolute;inset:48% 2.5% 5% 22%}
+.story{position:absolute;top:10px;left:170px;right:110px;background:rgba(255,255,255,.93);border:3px solid var(--navy);border-radius:18px;padding:5px 14px;font-size:21px;font-weight:800;line-height:1.4;text-align:center;z-index:5}
+.story b{color:var(--bur)}
+.count-badge{position:absolute;top:10px;left:12px;background:var(--navy);color:var(--gold);border-radius:18px;padding:0 14px;font-family:var(--f-display);font-size:44px;line-height:1.3;z-index:5}
+.count-badge small{font-family:var(--f-body);font-size:16px;color:var(--ivory);margin-inline-start:5px}
+.animal{position:absolute;transition:left 3.2s ease-in-out,top 3.2s ease-in-out;will-change:left,top}
+.animal svg{display:block;width:100%;height:auto;animation:bob 1.1s ease-in-out infinite alternate}
+.many .animal svg{animation:none}
+.animal.go{transition:left 1.9s cubic-bezier(.5,0,.4,1),top 1.9s ease-in,opacity .6s ease 1.7s;z-index:9}
+@keyframes bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+.house{position:absolute;left:2%;bottom:5%;width:17%;text-align:center}
+.house svg{width:100%;display:block}
+.house .tag{font-weight:800;font-size:16px;background:var(--paper);border:2px solid var(--navy);border-radius:14px;padding:0 10px;display:inline-block;margin-top:2px}
+.house.glow svg{filter:drop-shadow(0 0 14px var(--gold))}
+.coin{position:absolute;width:20px;height:20px;border-radius:50%;background:var(--gold);border:2px solid var(--bur);animation:pop 1.1s ease-out forwards;z-index:10}
+@keyframes pop{0%{transform:scale(.2);opacity:1}100%{transform:translateY(-46px) scale(1.2);opacity:0}}
+
+/* ---------- اللوحات ---------- */
+.panel{position:relative;background:var(--paper);border:3px solid var(--navy);border-radius:20px;padding:10px 12px;display:flex;flex-direction:column;gap:9px;min-height:0;overflow:hidden}
+.kinds{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kind{border:3px solid var(--navy);background:var(--ivory);border-radius:16px;padding:2px 6px;font-size:21px;font-weight:800;color:var(--navy);display:flex;align-items:center;justify-content:center;gap:4px;height:56px}
+.kind svg{width:50px;height:38px;flex:none}
+.kind[aria-pressed="true"]{background:var(--navy);color:var(--gold)}
+.cntrow{direction:ltr;display:flex;align-items:center;gap:6px;justify-content:center}
+.cb{height:50px;min-width:50px;border-radius:25px;border:3px solid var(--navy);background:var(--gold);font-size:24px;font-weight:800;color:var(--navy);line-height:1;padding:0 8px}
+.cb.sm{background:var(--paper);font-size:18px}
+#cnt{width:120px;height:56px;text-align:center;font-family:var(--f-display);font-size:46px;color:var(--bur);border:3px solid var(--navy);border-radius:16px;background:var(--ivory);padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center}
+.chip{border:2px solid var(--bur);background:var(--paper);color:var(--bur);border-radius:18px;padding:0 13px;font-size:18px;font-weight:800;height:32px}
+.chip:hover,.chip[aria-pressed="true"]{background:var(--bur);color:var(--ivory)}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.f{display:flex;flex-direction:column;gap:2px}
+.f>span{font-weight:800;font-size:16px;color:#4a4a63}
+.sw{display:flex;border:3px solid var(--navy);border-radius:20px;overflow:hidden}
+.sw button{flex:1;border:0;background:var(--ivory);padding:5px 4px;font-size:18px;font-weight:800;color:var(--navy)}
+.sw button[aria-pressed="true"]{background:var(--navy);color:var(--gold)}
+.hawl{display:flex;align-items:center;gap:10px}
+.hawl input[type=range]{flex:1;accent-color:var(--bur);height:30px}
+.hawl output{font-weight:800;font-size:18px;min-width:96px;text-align:center}
+.cap{margin:0;font-size:15px;color:#5b5b70;text-align:center}
+
+/* ---------- لوحة الإجابة ---------- */
+.qrow{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.qrow.has h2{display:none}
+.qrow h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:28px;color:var(--bur);flex:1}
+.stu{background:var(--navy);color:var(--gold);border-radius:22px;padding:0 20px 4px;font-size:40px;line-height:1.3;font-weight:800;white-space:nowrap;flex:1 0 100%;text-align:center;order:2;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.stu[hidden]{display:none}
+.conds{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.conds[hidden]{display:none}
+.cond{border:3px solid var(--navy);border-radius:14px;text-align:center;padding:2px;background:var(--ivory);font-size:18px;font-weight:800;line-height:1.2;height:62px;display:flex;flex-direction:column;justify-content:center}
+.cond i{font-style:normal;font-size:24px;line-height:1}
+.cond small{font-size:13px;font-weight:700;opacity:.85}
+.cond.ok{background:var(--gold)} .cond.bad{background:var(--bur);color:var(--ivory);border-color:var(--bur)} .cond.plain{color:var(--navy)}
+.arow{display:flex;align-items:center;gap:8px;border:3px solid var(--navy);border-radius:14px;padding:2px 8px;background:var(--ivory);height:48px}
+.arow svg{width:48px;height:36px;flex:none}
+.arow .nm{flex:1;font-weight:800;font-size:22px;line-height:1.1}
+.arow .nm small{display:block;font-size:14px;font-weight:700;color:#5b5b70}
+.arow .cb{height:36px;min-width:36px;padding:0;font-size:22px}
+.arow .step{display:flex;align-items:center;gap:6px;direction:ltr}
+.arow output{font-family:var(--f-display);font-size:30px;min-width:44px;text-align:center;color:var(--bur);line-height:1}
+.acts{display:flex;gap:8px;margin-top:auto}
+.none{flex:1;border:3px solid var(--navy);background:var(--paper);color:var(--navy);border-radius:18px;font-size:20px;font-weight:800;height:52px}
+.none[aria-pressed="true"]{background:var(--navy);color:var(--gold)}
+.give{flex:1.5;border:3px solid var(--navy);background:var(--gold);color:var(--navy);border-radius:18px;font-family:var(--f-display);font-size:28px;height:52px}
+.give:hover{background:var(--navy);color:var(--gold)}
+.toast{position:absolute;inset-inline:12px;bottom:76px;background:var(--navy);color:var(--gold);border-radius:14px;padding:6px 12px;font-size:18px;font-weight:800;text-align:center}
+.toast[hidden]{display:none}
+
+/* ---------- نتيجة التصحيح ---------- */
+.fb{position:absolute;inset:0;border-radius:17px;padding:12px 14px;display:flex;flex-direction:column;gap:7px;color:#fff;z-index:6}
+.fb[hidden]{display:none}
+.fb.ok{background:var(--good)} .fb.no{background:var(--bad);animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-9px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(6px)}}
+.fb h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:34px;line-height:1.2}
+.fb .ln{background:rgba(255,255,255,.16);border-radius:12px;padding:4px 10px;font-size:19px;font-weight:700;line-height:1.4}
+.fb .ln b{display:block;font-size:14px;opacity:.9;font-weight:700}
+.fb .ln.wrong{background:rgba(0,0,0,.22)}
+.fb .ln.wrong .t{text-decoration:line-through;text-decoration-thickness:2px}
+.fb .ln.right{background:#fff;color:var(--good)}
+.fb .why{background:rgba(0,0,0,.2);border-radius:12px;padding:6px 10px;font-size:18.5px;line-height:1.55;font-weight:500;flex:1;overflow:hidden}
+.fb .why b{font-weight:800}
+.fb button{border:3px solid #fff;background:transparent;color:#fff;border-radius:18px;height:50px;font-family:var(--f-display);font-size:26px}
+.fb button:hover{background:#fff;color:var(--navy)}
+
+
+@media (prefers-reduced-motion:reduce){.animal,.animal svg,.fb.no,.coin{animation:none!important;transition:none!important}}
+</style>
+<link rel="stylesheet" href="zakat.css">
+<link rel="stylesheet" href="game.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body data-zk="anaam">
+<div id="stage">
+<div class="app">
+  <header>
+    <a class="brand" href="./">حاسبة الزكاة</a>
+    <nav class="tabs" aria-label="نوع الزكاة"><a href="anaam.html" aria-current="page">الأنعام</a><a href="zuru.html">الزروع والثمار</a><a href="money.html">الذهب والفضة والنقود</a></nav>
+    <div class="seg hs" id="lv" role="group" aria-label="طريقة العرض">
+      <button data-l="1" aria-pressed="true">حيّة</button>
+      <button data-l="2" aria-pressed="false">مخفية</button>
+    </div>
+    <button class="hbtn" id="rnd">مسألة عشوائية</button>
+  </header>
+  <main>
+    <section class="view on" id="farm">
+      <div class="scene" id="scene">
+        <div class="sun"></div><div class="hill a"></div><div class="hill b"></div><div class="ground"></div>
+        <div class="fence"></div>
+        <div class="story" id="story"></div>
+        <div class="count-badge" id="badge">٠<small>رأس</small></div>
+        <div class="pasture" id="pasture"></div>
+        <div class="house" id="house">
+          <img src="assets/px/house.png" alt="">
+          <span class="tag" id="htag">بيت المستحق</span>
+        </div>
+      </div>
+
+      <div class="panel" id="ctrl">
+        <div class="kinds" id="kinds"></div>
+        <div class="cntrow">
+          <button class="cb sm" id="bigMinus" aria-label="أنقص بخطوة كبيرة"></button>
+          <button class="cb" id="minus" aria-label="أنقص واحدًا">−</button>
+          <input id="cnt" type="text" inputmode="numeric" autocomplete="off" aria-label="عدد الأنعام">
+          <button class="cb" id="plus" aria-label="زِد واحدًا">+</button>
+          <button class="cb sm" id="bigPlus" aria-label="زِد بخطوة كبيرة"></button>
+        </div>
+        <div class="chips" id="chips"></div>
+        <div class="pair">
+          <div class="f"><span>المالك</span>
+            <div class="sw" id="swMuslim"><button data-v="1" aria-pressed="true">مسلم</button><button data-v="0" aria-pressed="false">غير مسلم</button></div></div>
+          <div class="f"><span>الرعي</span>
+            <div class="sw" id="swSawm"><button data-v="1" aria-pressed="true">سائمة</button><button data-v="0" aria-pressed="false">معلوفة</button></div></div>
+        </div>
+        <div class="f"><span>الحول: كم شهرًا مرّ على بلوغها النصاب؟</span>
+          <div class="hawl"><input type="range" id="months" aria-label="الأشهر" min="0" max="12" value="12"><output id="mtxt"></output></div></div>
+        <p class="cap" id="cap"></p>
+      </div>
+
+      <div class="panel" id="ansp">
+        <div class="qrow"><h2>ما الزكاة الواجبة؟</h2></div>
+        <div class="conds" id="conds"></div>
+        <div id="rows" style="display:flex;flex-direction:column;gap:6px"></div>
+        <div class="toast" id="toast" hidden></div>
+        <div class="acts">
+          <button class="none" id="none" aria-pressed="false">لا زكاة عليه</button>
+          <button class="give" id="give">أخرِج الزكاة</button>
+        </div>
+        <div class="fb" id="fb" hidden aria-live="assertive"></div>
+      </div>
+    </section>
+  </main>
+</div>
+</div>
+
+<script>
+(function(){
+const $=s=>document.querySelector(s);
+const AR='٠١٢٣٤٥٦٧٨٩';
+const ar=n=>String(n).replace(/\d/g,d=>AR[d]);
+const toLat=s=>String(s).replace(/[٠-٩]/g,d=>AR.indexOf(d));
+
+/* ---------- المنصة ٤:٣ ---------- */
+function fit(){const s=Math.min(innerWidth/1024,innerHeight/768);$('#stage').style.transform=`translate(-50%,-50%) scale(${s})`}
+addEventListener('resize',fit);fit();
+
+/* ---------- الحيوانات ---------- */
+const SVG={
+ sheep:'<img src="assets/px/sheep.png" alt="">',
+ cow:'<img src="assets/px/cow.png" alt="">',
+ camel:'<img src="assets/px/camel.png" alt="">'
+};
+
+/* ---------- الأنواع والأنصبة ---------- */
+const KIND={
+ camel:{name:'الإبل',nis:5,max:15,step:5,chips:[4,5,9,10,14,15],of:'من الإبل'},
+ cow:{name:'البقر',nis:30,max:120,step:10,chips:[29,30,40,60,70,90,120],of:'من البقر'},
+ sheep:{name:'الغنم',nis:40,max:200,step:10,chips:[39,40,120,121,200],of:'من الغنم'}
+};
+const ITEM={
+ camel:{label:'جمل',icon:'camel',scale:1},
+ cow:{label:'بقرة',icon:'cow',scale:1},
+ sheep:{label:'شاة',icon:'sheep',scale:1}
+};
+const ROWS=['camel','cow','sheep'];
+const WORD={
+ camel:k=>k===1?'جمل واحد':k===2?'جملان':ar(k)+' جمال',
+ cow:k=>k===1?'بقرة واحدة':k===2?'بقرتان':ar(k)+' بقرات',
+ sheep:k=>k===1?'شاة واحدة':k===2?'شاتان':ar(k)+' شياه'
+};
+const st={kind:'sheep',n:40,muslim:1,sawm:1,months:12,level:1,ans:{},none:false,fb:null};
+let anims=[],timers=[],flyT=[],PW=0,PH=0;
+
+/* ---------- المنطق الفقهي ---------- */
+function judge(){
+  const K=KIND[st.kind];
+  const okNis=st.n>=K.nis, okHawl=st.months>=12, okSawm=!!st.sawm, okIslam=!!st.muslim;
+  const why=[];
+  if(!okIslam) why.push('المالك غير مسلم، فلم يتحقق شرط الإسلام');
+  if(!okNis) why.push(`العدد ${ar(st.n)} دون النصاب، ونصاب ${K.name} ${ar(K.nis)}`);
+  if(!okHawl) why.push(`لم يتم الحول: مرّ ${ar(st.months)} من ١٢ شهرًا`);
+  if(!okSawm) why.push('الأنعام معلوفة لا سائمة، فلم يتحقق شرط السَّوم');
+  return {K,okIslam,okNis,okHawl,okSawm,due:okIslam&&okNis&&okHawl&&okSawm,why};
+}
+function altText(a){
+  const p=Object.keys(a).filter(k=>a[k]>0).map(k=>WORD[k](a[k]));
+  return p.length?p.join(' و'):'لا زكاة (لا شيء يجب)';
+}
+/* الواجب بحسب كتاب الطالب: إبل (في كل ٥ شاة)، بقر (في كل ٣٠ بقرة)، غنم (٤٠–١٢٠ شاة، ١٢١–٢٠٠ شاتان) */
+function expected(){
+  const J=judge(), n=st.n;
+  if(!J.due) return {J,alts:[{}],why:J.why.join('، و')+'.'};
+  if(st.kind==='camel'){
+    const k=Math.floor(n/5), r=n%5;
+    return {J,alts:[{sheep:k}],
+      why:`في كل ٥ من الإبل شاة: ${ar(n)} = ${ar(k)} × ٥${r?` + ${ar(r)}`:''} ← فالواجب <b>${WORD.sheep(k)}</b>${r?`، والباقي ${ar(r)} لا يبلغ ٥ فلا شيء فيه`:''}.`};
+  }
+  if(st.kind==='sheep'){
+    const k=n<=120?1:2;
+    return {J,alts:[{sheep:k}],
+      why:k===1?`من ٤٠ إلى ١٢٠ شاة فيها <b>شاة واحدة</b>، وعددك ${ar(n)} داخل هذا النطاق.`:`من ١٢١ إلى ٢٠٠ شاة فيها <b>شاتان</b>، وعددك ${ar(n)} داخل هذا النطاق.`};
+  }
+  const k=Math.floor(n/30);
+  let why=`نصاب البقر ٣٠ وفي كل ٣٠ بقرة <b>بقرة</b> (لها سنة): ${ar(n)} بلغ ${ar(30*k)} ${k<4?`ولم يبلغ ${ar(30*(k+1))} `:''}← فالواجب <b>${WORD.cow(k)}</b>.`;
+  const alts=[{cow:k}];
+  if(n===120){alts.push({cow:3});why+=' وفي ١٢٠ يجزئ أيضًا ٣ بقرات (التفصيل في كتب الفقه).'}
+  return {J,alts,why};
+}
+function sameAlt(ans,alt){return Object.keys(ITEM).every(k=>(ans[k]||0)===(alt[k]||0))}
+
+/* ---------- الرسم ---------- */
+function clearAnims(){timers.forEach(clearTimeout);timers=[];flyT.forEach(clearTimeout);flyT=[];anims=[];$('#pasture').innerHTML='';$('#house').classList.remove('glow');document.querySelectorAll('#scene .coin').forEach(c=>c.remove())}
+function build(){
+  clearAnims();
+  const P=$('#pasture');PW=P.clientWidth;PH=P.clientHeight;
+  const n=st.n,K=KIND[st.kind];
+  const W0={camel:94,cow:96,sheep:76}[st.kind];
+  const scale=Math.max(.36,Math.min(1,Math.sqrt(22/Math.max(n,1))));
+  const w=W0*scale;
+  P.classList.toggle('many',n>60);
+  for(let i=0;i<n;i++){
+    const a=document.createElement('div');a.className='animal';a.style.width=w+'px';
+    a.innerHTML=SVG[st.kind];P.appendChild(a);
+    a._x=Math.random();a._y=Math.random();place(a);anims.push(a);
+  }
+  anims.forEach((a,i)=>{if(n<=60||i%3===0)wander(a)});
+}
+function place(a){
+  const aw=a.offsetWidth||60, ah=aw*.84;
+  a.style.left=Math.max(0,a._x*(PW-aw))+'px';a.style.top=Math.max(0,a._y*(PH-ah))+'px';
+}
+function wander(a){
+  const t=setTimeout(()=>{
+    a._x=Math.min(1,Math.max(0,a._x+(Math.random()-.5)*.35));a._y=Math.min(1,Math.max(0,a._y+(Math.random()-.5)*.5));
+    place(a);wander(a);
+  },1500+Math.random()*2600);timers.push(t);
+}
+function giveZakah(alt){
+  // وحدات الزكاة تخرج من القطيع إلى بيت المستحق
+  const units=[];Object.keys(alt).forEach(k=>{for(let i=0;i<alt[k];i++)units.push(k)});
+  const P=$('#pasture'),H=$('#house'),S=$('#scene');
+  const tx=H.offsetLeft+H.offsetWidth*.3-P.offsetLeft, ty=H.offsetTop+H.offsetHeight*.45-P.offsetTop;
+  const send=units.slice(0,5);
+  send.forEach((u,i)=>{
+    const it=ITEM[u];
+    const e=document.createElement('div');e.className='animal go';
+    const w=64*it.scale;e.style.width=w+'px';e.innerHTML=SVG[it.icon];
+    const src=anims[(i*7)%Math.max(1,anims.length)];
+    e.style.transition='none';
+    e.style.left=(src?src.style.left:'40%');e.style.top=(src?src.style.top:'30%');
+    P.appendChild(e);void e.offsetWidth;
+    flyT.push(setTimeout(()=>{e.style.transition='';e.style.left=(tx+i*10)+'px';e.style.top=(ty+(i%2)*8)+'px'},60+i*350));
+    flyT.push(setTimeout(()=>{e.style.opacity='0'},60+i*350+1750));
+    flyT.push(setTimeout(()=>e.remove(),60+i*350+2500));
+  });
+  const done=60+(send.length-1)*350+1900;
+  flyT.push(setTimeout(()=>{H.classList.add('glow');coins(H.offsetLeft+H.offsetWidth/2,H.offsetTop+8)},done));
+}
+function coins(x,y){for(let i=0;i<8;i++){const c=document.createElement('div');c.className='coin';c.style.left=(x-10+(i-4)*14)+'px';c.style.top=(y+(i%2)*8)+'px';c.style.animationDelay=(i*70)+'ms';$('#scene').appendChild(c);flyT.push(setTimeout(()=>c.remove(),1900))}}
+
+/* ---------- الواجهة ---------- */
+const kindsEl=$('#kinds');
+Object.keys(KIND).forEach(k=>{
+  const b=document.createElement('button');b.className='kind';b.dataset.k=k;
+  b.innerHTML=SVG[k]+KIND[k].name;
+  b.onclick=()=>{st.kind=k;st.n=KIND[k].nis;resetAns();render(true)};
+  kindsEl.appendChild(b);
+});
+function resetAns(){st.ans={};st.none=false;st.fb=null}
+function noun(){return st.kind==='camel'?'الإبل':st.kind==='cow'?'البقر':'الغنم'}
+function monthsTxt(m){return m>=12?'مضى عليها حول كامل (سنة)':m===0?'اشتراها للتوّ':`مضى عليها ${ar(m)} ${m===1?'شهر':m===2?'شهران':m<=10?'أشهر':'شهرًا'}`}
+function story(){
+  const K=KIND[st.kind], nis=st.n>=K.nis;
+  return `رجل <b>${st.muslim?'مسلم':'غير مسلم'}</b> يملك <b>${ar(st.n)}</b> ${K.of} <b>${st.sawm?'السائمة':'المعلوفة'}</b>، ${monthsTxt(st.months)}.`;
+}
+function renderCond(){
+  const box=$('#conds'),J=judge(),K=KIND[st.kind];
+  if(st.level===2){box.hidden=true;return}
+  box.hidden=false;
+  const d=[
+    [J.okIslam,'الإسلام',st.muslim?'مسلم':'غير مسلم'],
+    [J.okNis,'النصاب',`${ar(st.n)} / ${ar(K.nis)}`],
+    [J.okHawl,'الحول',`${ar(st.months)} / ١٢ شهرًا`],
+    [J.okSawm,'السَّوم',st.sawm?'سائمة':'معلوفة']
+  ];
+  box.innerHTML=d.map(([ok,nm,sub])=>`<div class="cond ${ok?'ok':'bad'}"><i>${ok?'✓':'✗'}</i>${nm}<small>${sub}</small></div>`).join('');
+}
+function renderRows(){
+  const K=KIND[st.kind],R=$('#rows');
+  R.innerHTML='';
+  ROWS.forEach(k=>{
+    const it=ITEM[k];
+    const r=document.createElement('div');r.className='arow';
+    r.innerHTML=`<div style="width:48px;flex:none">${SVG[it.icon]}</div><div class="nm">${it.label}</div>
+      <div class="step"><button class="cb" aria-label="أنقص ${it.label}">−</button><output>${ar(st.ans[k]||0)}</output><button class="cb" aria-label="زِد ${it.label}">+</button></div>`;
+    const [m,p]=r.querySelectorAll('button');
+    m.onclick=()=>{st.ans[k]=Math.max(0,(st.ans[k]||0)-1);st.none=false;renderRows();syncNone()};
+    p.onclick=()=>{st.ans[k]=Math.min(9,(st.ans[k]||0)+1);st.none=false;renderRows();syncNone()};
+    R.appendChild(r);
+  });
+  syncNone();
+}
+function syncNone(){$('#none').setAttribute('aria-pressed',st.none)}
+function render(rebuild){
+  const K=KIND[st.kind];
+  st.n=Math.max(0,Math.min(K.max,st.n));
+  document.querySelectorAll('.kind').forEach(b=>b.setAttribute('aria-pressed',b.dataset.k===st.kind));
+  document.querySelectorAll('#lv button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.l===st.level));
+  const ci=$('#cnt');if(document.activeElement!==ci)ci.value=ar(st.n);
+  $('#bigMinus').textContent='−'+ar(K.step);$('#bigPlus').textContent='+'+ar(K.step);
+  $('#chips').innerHTML=K.chips.map(v=>`<button class="chip" data-v="${v}" aria-pressed="${v===st.n}">${ar(v)}</button>`).join('');
+  $('#badge').innerHTML=ar(st.n)+'<small>رأس</small>';
+  $('#story').innerHTML=story();
+  $('#cap').textContent=`النصاب: ${ar(K.nis)}، والحد الأقصى في هذه المزرعة: ${ar(K.max)}`;
+  $('#swMuslim').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.muslim));
+  $('#swSawm').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===st.sawm));
+  $('#months').value=st.months;$('#mtxt').textContent=st.months>=12?'سنة كاملة':st.months===0?'لا شيء':ar(st.months)+(st.months===1?' شهر':st.months===2?' شهران':st.months<=10?' أشهر':' شهرًا');
+  $('#cap').hidden=st.level===2;
+  renderCond();renderRows();renderFb();
+  if(rebuild!==false)build();
+}
+function changed(rebuild){resetAns();$('#toast').hidden=true;render(rebuild)}
+
+/* ---------- التصحيح ---------- */
+function check(){
+  const E=expected();
+  const given={};Object.keys(ITEM).forEach(k=>{if(st.ans[k])given[k]=st.ans[k]});
+  const empty=Object.keys(given).length===0;
+  if(empty&&!st.none){const t=$('#toast');t.textContent='اختر الإجابة أولًا، أو اضغط «لا زكاة عليه»';t.hidden=false;setTimeout(()=>t.hidden=true,2600);return}
+  const due=E.J.due;
+  const ok=due?E.alts.some(a=>sameAlt(given,a)):empty;
+  const correct=E.alts.map(altText).join(' أو ');
+  let why=E.why;
+  if(!ok){
+    if(!due) why=`لا تجب الزكاة هنا: ${E.why}`;
+    else if(empty) why=`تجب الزكاة لأن الشروط الأربعة تحققت (الإسلام والنصاب والحول والسَّوم). `+why;
+  }else if(!due){ why=`أحسنت: ${E.why}` }
+  if(!ok&&due){
+    const want=st.kind==='cow'?'cow':'sheep';
+    if(Object.keys(given).some(k=>k!==want)){
+      const hint={camel:'زكاة الإبل تُخرَج <b>شاة</b> لا جملًا ولا بقرة.',cow:'زكاة البقر تُخرَج <b>بقرة</b> (لها سنة).',sheep:'زكاة الغنم تُخرَج <b>شاة</b>.'}[st.kind];
+      why=hint+' '+why;
+    }
+  }
+  st.fb={ok,given:empty?'لا زكاة عليه':altText(given),correct:due?correct:'لا زكاة عليه',why,due};
+  renderCond();renderFb();
+  if(ok&&due)giveZakah(E.alts[0]);
+  window.zkDone?.(ok);
+}
+function renderFb(){
+  const f=$('#fb'),b=st.fb;
+  if(!b){f.hidden=true;f.className='fb';return}
+  f.hidden=false;f.className='fb '+(b.ok?'ok':'no');
+  if(b.ok){
+    f.innerHTML=`<h3>✓ أحسنت، جزاك الله خيرًا</h3>
+      <div class="ln right"><b>الإجابة الصحيحة</b>${b.correct}</div>
+      <div class="why"><b>لماذا؟ </b>${b.why}</div>
+      <button id="fbBtn">متابعة</button>`;
+  }else{
+    f.innerHTML=`<h3>✗ ليست الإجابة الصحيحة</h3>
+      <div class="ln wrong"><b>إجابتك</b><span class="t">${b.given}</span></div>
+      <div class="ln right"><b>الإجابة الصحيحة</b>${b.correct}</div>
+      <div class="why"><b>لماذا أخطأت؟ </b>${b.why}</div>
+      <button id="fbBtn">حاول من جديد</button>`;
+  }
+  $('#fbBtn').onclick=()=>{resetAns();$('#house').classList.remove('glow');render(false)};
+}
+
+/* ---------- أحداث ---------- */
+$('#minus').onclick=()=>{st.n--;changed()};
+$('#plus').onclick=()=>{st.n++;changed()};
+$('#bigMinus').onclick=()=>{st.n-=KIND[st.kind].step;changed()};
+$('#bigPlus').onclick=()=>{st.n+=KIND[st.kind].step;changed()};
+$('#chips').onclick=e=>{const b=e.target.closest('.chip');if(b){st.n=+b.dataset.v;changed()}};
+const ci=$('#cnt');
+ci.onfocus=()=>ci.select();
+ci.oninput=()=>{const v=parseInt(toLat(ci.value).replace(/\D/g,''),10);if(!isNaN(v)){st.n=v;if(st.n>KIND[st.kind].max)st.n=KIND[st.kind].max;changed()}};
+ci.onchange=ci.onblur=()=>{ci.value=ar(st.n)};
+ci.onkeydown=e=>{if(e.key==='Enter'){ci.blur()}};
+$('#months').oninput=e=>{st.months=+e.target.value;changed(false)};
+$('#swMuslim').onclick=e=>{const b=e.target.closest('button');if(b){st.muslim=+b.dataset.v;changed(false)}};
+$('#swSawm').onclick=e=>{const b=e.target.closest('button');if(b){st.sawm=+b.dataset.v;changed(false)}};
+$('#lv').onclick=e=>{const b=e.target.closest('button');if(b){st.level=+b.dataset.l;resetAns();render(false)}};
+$('#none').onclick=()=>{st.none=!st.none;if(st.none)st.ans={};renderRows()};
+$('#give').onclick=check;
+$('#rnd').onclick=()=>{
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  st.kind=pick(['camel','cow','sheep']);
+  st.n=pick({camel:[3,4,5,7,9,10,12,14,15],cow:[25,29,30,35,40,50,60,70,80,90,100,110,120],sheep:[30,39,40,100,120,121,150,200]}[st.kind]);
+  st.muslim=Math.random()<.9?1:0;st.sawm=Math.random()<.85?1:0;st.months=Math.random()<.85?12:3+Math.floor(Math.random()*7);
+  changed(true);
+};
+addEventListener('resize',()=>{if($('#farm').classList.contains('on')){const P=$('#pasture');PW=P.clientWidth;PH=P.clientHeight}});
+
+window.zk={load(q){Object.assign(st,q);$('#toast').hidden=true;resetAns();render(true)}};
+render();
+})();
+</script>
+<script src="game.js"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>
