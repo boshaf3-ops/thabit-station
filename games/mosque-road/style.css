@@ -261,3 +261,15 @@ body.setup {
 .setup button.big.good { background: #10a870; color: #06150f; }
 .record { font-size: .85rem; color: #9fadba; }
 .credit { text-align: center; color: #9fadba; font-size: .78rem; }
+
+/* ---------- واجهة البداية ---------- */
+.splash { position: fixed; inset: 0; overflow: hidden; cursor: pointer; background: linear-gradient(#4d2196, #2c0f57); -webkit-tap-highlight-color: transparent; }
+.splash svg { width: 100%; height: 100%; display: block; }
+.splash svg text { font-family: Cairo, sans-serif; }
+.splash h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); margin: 0; }
+.splash a { position: absolute; top: max(10px, env(safe-area-inset-top)); right: 14px; color: #fff; font-weight: 800; text-decoration: none; }
+.splash p { position: absolute; left: 50%; bottom: max(8px, env(safe-area-inset-bottom)); translate: -50% 0; margin: 0; width: max-content; max-width: calc(100% - 16px); text-align: center; font-size: .72rem; color: #fff; background: #2c0f57cc; border-radius: 12px; padding: 2px 12px; }
+.splash .tap { animation: splash-tap 1.3s ease-in-out infinite alternate; outline: none; }
+.splash .tap:focus-visible rect { stroke: #ffd84d; stroke-width: 4; }
+@keyframes splash-tap { from { opacity: .65; } to { opacity: 1; } }
+@media (max-height: 500px) and (orientation: landscape) { .splash p { left: 10px; translate: none; max-width: 30%; } }

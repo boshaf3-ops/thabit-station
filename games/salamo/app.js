@@ -52,6 +52,25 @@ const PLAYER_NAMES = ['اللاعب الأول', 'اللاعب الثاني', '�
 // علامة المنع: دائرة حمراء عليها خط
 const BAN = '<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="41" fill="#fff4" stroke="#fff" stroke-width="18"/><path d="M22 22 78 78" stroke="#fff" stroke-width="18"/><circle cx="50" cy="50" r="41" fill="none" stroke="#c4232b" stroke-width="12"/><path d="M22 22 78 78" stroke="#c4232b" stroke-width="12"/></svg>';
 
+// ---------- شاشة الشعار ----------
+// أول ما تنفتح اللعبة: الشعار ولمعته، وأي ضغطة تودّي لاختيار طريقة اللعب
+// أماكن النجمات على كلمة «سلامو» بالنسبة المئوية من الشعار، وتأخير كل وحدة بالثانية
+const TWINKLES = [[65, 30, 11, 0], [47, 35, 8, .35], [94, 39, 9, .15], [81, 43, 6, .55], [36, 41, 7, .25], [13, 43, 9, .45], [5, 70, 7, .1]];
+function splash() {
+  const go = () => { removeEventListener('keydown', onKey); setup(); };
+  const onKey = (e) => { if ((e.key === 'Enter' || e.key === ' ') && !e.target.closest?.('a')) { e.preventDefault(); go(); } };
+  addEventListener('keydown', onKey);
+  app.replaceChildren(h('div', { class: 'splash', onclick: (e) => { if (!e.target.closest('a')) go(); } },
+    h('a', { class: 'back', href: '../../' }, '‹ كل الألعاب'),
+    h('div', { class: 'shiny' },
+      h('img', { src: 'assets/logo.png', alt: 'سلامو' }),
+      h('i', { class: 'halo', 'aria-hidden': 'true' }),
+      h('i', { class: 'sweep', 'aria-hidden': 'true' }),
+      TWINKLES.map(([x, y, w, d]) => h('i', { class: 'star', 'aria-hidden': 'true', style: `left:${x}%;top:${y}%;width:${w}%;--d:${d}s` }))),
+    h('button', { class: 'tap' }, 'اضغط في أي مكان للبدء'),
+    h('p', { class: 'credit' }, 'من إصدارات نادي ثابت · تصميم وإعداد: أ. محمد الشافعي')));
+}
+
 // ---------- البداية ----------
 function setup(mode) {
   clearTimeout(timer);
@@ -959,4 +978,4 @@ function confetti() {
   navigator.vibrate?.([140, 70, 140, 70, 260]);
 }
 
-setup();
+splash();

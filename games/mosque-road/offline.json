@@ -1,5 +1,5 @@
 {
-  "version": 4,
+  "version": 5,
   "files": [
     "./",
     "index.html",
@@ -7,8 +7,10 @@
     "data.js",
     "engine.js",
     "local.js",
+    "splash.js",
     "app.js",
     "assets/logo.png",
+    "assets/logo-sticker.png",
     "assets/cover-logo.jpg",
     "assets/back.jpg",
     "assets/map_0.jpg?v=1",

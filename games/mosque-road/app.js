@@ -1036,5 +1036,5 @@ wideScreen.addEventListener('change', () => {
 
 (function main() {
   board = globalThis.BOARD;
-  home();
+  if (globalThis.Splash) { theme(false); Splash.show(home); } else home();
 })();
