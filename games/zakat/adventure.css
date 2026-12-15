@@ -38,7 +38,7 @@ button{font-family:inherit;cursor:pointer}
 .back{position:absolute;top:10px;right:12px;z-index:3;color:#f6f0e3;font-weight:800;text-decoration:none}
 
 /* شعار البداية: الكوينز والكنز يشعّون والعلم يرفرف */
-.zlogo{position:relative;flex:none;width:min(600px,96vw,54vh);aspect-ratio:828/622;animation:bob 1.2s steps(2) infinite alternate;pointer-events:none}
+.zlogo{position:relative;flex:none;width:min(600px,96vw,54vh);aspect-ratio:828/622;pointer-events:none}
 .zlogo>*{position:absolute}
 .zlogo .zbase{left:0;top:0;width:100%;height:100%;image-rendering:auto}
 .zlogo .halo,.zlogo .gleam,.zlogo .light{aspect-ratio:1;border-radius:50%}
