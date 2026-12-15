@@ -13,6 +13,14 @@ const KEY = 'thabit-zakat-challenge2';
 const N = LEVELS.length;
 const ST = Object.assign({ open: false, round: 1 }, globalThis.CHALLENGE_STATUS);
 const TEACHER = location.hash === '#teacher';
+// الرمز السري: يفتح التحدي على هذا الجهاز لهذه الجولة (يتغيّر الحفظ لو تغيّر الرمز أو الجولة)
+const UNLOCK = 'thabit-zakat-unlock';
+const digits = (s) => String(s).replace(/[٠-٩]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)).replace(/\s+/g, '');
+const tag = () => `${ST.round}:${ST.code || ''}`;
+const isOpen = () => {
+  if (ST.open || TEACHER) return true;
+  try { return !!ST.code && localStorage.getItem(UNLOCK) === tag(); } catch (e) { return false; }
+};
 const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- الحفظ: محاولة واحدة لكل جولة ---------- */
@@ -53,9 +61,11 @@ function home() {
   if (att && att.end) { showEnd(att.end, false); return; } // انتهت محاولته
   show('home');
   theme(0);
-  const open = ST.open || TEACHER;
+  const open = isOpen();
   $('hStart').hidden = !open;
   $('hLocked').hidden = open;
+  $('codeForm').hidden = !ST.code;
+  $('lockBtn').hidden = !!ST.code;
   $('teacherTag').hidden = !TEACHER;
   startIntro();
 }
@@ -130,8 +140,32 @@ function startIntro() {
   });
 }
 
+function codeInit() {
+  const form = $('codeForm'), input = $('code'), err = $('codeErr');
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    if (digits(input.value) === digits(ST.code || '\u0000')) {
+      try { localStorage.setItem(UNLOCK, tag()); } catch (x) { /* بدون حفظ: يدخل هالمرة فقط */ }
+      err.hidden = true;
+      const lock = $('hLocked');
+      lock.classList.add('opening');
+      setTimeout(() => {
+        lock.classList.remove('opening');
+        lock.hidden = true; $('hStart').hidden = false;
+        $('hStart').classList.add('wait'); void $('hStart').offsetWidth; $('hStart').classList.remove('wait');
+        input.value = '';
+      }, 650);
+    } else {
+      err.hidden = false;
+      form.classList.remove('bad'); void form.offsetWidth; form.classList.add('bad');
+      input.select();
+    }
+  };
+  input.oninput = () => { err.hidden = true; };
+}
+
 function begin() {
-  if (!ST.open && !TEACHER) return;
+  if (!isOpen()) return;
   att = { round: ST.round, seed: 1 + Math.floor(Math.random() * 2 ** 31), deadline: Date.now() + TOTAL, level: 0, end: null };
   persist();
   play();
@@ -469,6 +503,7 @@ $('next').onclick = next;
 $('again').onclick = () => { att = null; home(); }; // للمعلم فقط (زره مخفي عن الطلاب)
 // ما نحدّث الصفحة وسط التحدي
 window.thabitBusy = () => screen === 'play';
+codeInit();
 home();
 
 })();

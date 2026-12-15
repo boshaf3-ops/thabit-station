@@ -37,8 +37,16 @@
     <section class="panel lock" id="hLocked" hidden>
       <svg class="padlock" viewBox="0 0 64 64" aria-hidden="true"><path d="M20 28v-7a12 12 0 0 1 24 0v7" fill="none" stroke="#7d8fa8" stroke-width="6" stroke-linecap="round"/><rect x="12" y="27" width="40" height="30" rx="8" fill="#9aabc0"/><rect x="12" y="27" width="40" height="30" rx="8" fill="none" stroke="#fff" stroke-width="2" opacity=".6"/><circle cx="32" cy="41" r="4.5" fill="#56677e"/><rect x="30" y="43" width="4" height="8" rx="2" fill="#56677e"/></svg>
       <h2>غير مفعّل</h2>
-      <p>التحدي مقفول الحين. سيفتحه المعلم وقت ما يحين موعده.</p>
-      <button class="btn huge" disabled>🔒 غير مفعّل</button>
+      <p id="lockMsg">التحدي مقفول الحين. سيفتحه المعلم وقت ما يحين موعده.</p>
+      <form class="codeForm" id="codeForm" autocomplete="off" hidden>
+        <label for="code">عندك الرمز السري؟ اكتبه للدخول</label>
+        <div class="codeRow">
+          <input id="code" type="text" inputmode="numeric" pattern="[0-9٠-٩]*" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" dir="ltr" placeholder="الرمز السري" aria-describedby="codeErr">
+          <button class="btn go" type="submit">دخول</button>
+        </div>
+        <p class="codeErr" id="codeErr" role="alert" hidden>الرمز غير صحيح. تأكد منه وحاول مرة ثانية.</p>
+      </form>
+      <button class="btn huge" id="lockBtn" disabled>🔒 غير مفعّل</button>
     </section>
   </div>
   <p class="credit">من إصدارات نادي ثابت · تصميم وإعداد الأستاذ محمد الشافعي</p>
