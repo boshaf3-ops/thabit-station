@@ -464,3 +464,18 @@ body[data-lv="5"] .clock.crit, body[data-lv="6"] .clock.crit, body[data-lv="7"] 
 #hLocked.opening .padlock { animation: unlock .6s cubic-bezier(.3, 1.4, .5, 1) forwards; }
 #hLocked.opening { transition: opacity .55s; opacity: 0; }
 @keyframes unlock { 40% { scale: 1.25; rotate: -8deg; } 100% { scale: .6; rotate: 10deg; } }
+
+/* شعار ثابت في ترويسة الأسئلة (بين المستوى والعدّاد)، بدون حركة */
+.top { grid-template-columns: minmax(0, 1fr) auto auto; }
+.top .who { grid-column: 1; }
+.top .hdrLogo { grid-column: 2; width: 46px; height: auto; display: block; filter: drop-shadow(0 3px 6px rgba(10, 50, 80, .25)); user-select: none; -webkit-user-drag: none; pointer-events: none; }
+.top .clock { grid-column: 3; }
+.top .track { grid-column: 1 / 3; }
+.top .quit { grid-column: 3; justify-self: stretch; justify-content: center; }
+@media (max-width: 430px) {
+  .top { gap: 6px 8px; }
+  .top .hdrLogo { width: 36px; }
+  .lvl h2 { white-space: normal; line-height: 1.2; font-size: .98rem; }
+  .lvl small { font-size: .7rem; }
+}
+@media (max-width: 380px) { .lvl small { font-size: .64rem; letter-spacing: -.01em; } }

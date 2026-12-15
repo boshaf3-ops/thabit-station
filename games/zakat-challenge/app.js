@@ -47,8 +47,10 @@ const clockText = (ms) => {
   return ar(String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'));
 };
 const lvlTitle = (i) => `«${LEVELS[i].name}»`;
+let introTeardown = null; // يزيل شعار الافتتاح المتوهج لما نطلع من الشاشة الأولى
 const show = (name) => {
   screen = name;
+  if (name !== 'home' && introTeardown) { introTeardown(); introTeardown = null; }
   for (const id of ['home', 'play', 'end']) $(id).hidden = id !== name;
   window.scrollTo(0, 0);
 };
@@ -106,6 +108,13 @@ function startIntro() {
     } else {
       img.style.visibility = ''; img.animate(frames, opt);
     }
+  };
+  introTeardown = () => {
+    if (ctx) { try { ctx.stop(); } catch (e) { /* انتهى */ } }
+    if (host) host.remove();
+    ctx = host = null; state = 'gone';
+    removeEventListener('resize', relayout); removeEventListener('pointerdown', onTap, true); removeEventListener('keydown', onKey, true);
+    img.style.visibility = '';
   };
   const skip = () => { // لمسة وسط الافتتاح: نقفز لنهايته
     if (ctx) ctx.stop();
