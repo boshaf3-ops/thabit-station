@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>سوبر ثابت · الحلقة الأولى</title>
+<meta name="theme-color" content="#131429">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="icon" href="../../assets/icon-192.png">
+<link rel="stylesheet" href="style.css?v=70">
+</head>
+<body>
+<div id="stage">
+  <canvas id="g" width="640" height="360"></canvas>
+
+  <div id="title" class="ov">
+    <div id="tw">
+      <canvas id="tcv" width="1344" height="756"></canvas>
+
+      <div id="menu" class="tmenu" hidden>
+        <p class="badge" id="doneBadge" hidden>★ أنهيت اللعبة</p>
+        <div class="mrow">
+          <button id="cont" class="tbtn blue" hidden>إكمال اللعبة</button>
+          <button id="newg" class="tbtn gold">لعبة جديدة</button>
+        </div>
+        <p class="khint">الحركة ← → · القفز مسافة · <b>الجري Shift</b> · الضربة C (بعد أخذ الكتاب)</p>
+      </div>
+
+      <div id="diff" class="tmenu" hidden>
+        <p class="dtitle">اختر المستوى</p>
+        <div class="mrow">
+          <button class="tbtn green dbtn" data-d="0">سهل</button>
+          <button class="tbtn gold dbtn" data-d="1">وسط<small>وحوش أكثر</small></button>
+          <button class="tbtn red dbtn" data-d="2">صعب<small>أكثر وأسرع</small></button>
+        </div>
+        <div class="lrow"><button id="optb" class="pill">⚙ خيارات</button><button id="back" class="pill">رجوع ›</button></div>
+      </div>
+
+      <div id="opts" class="opts" hidden>
+        <p class="how">أنقذ الأستاذ نور الدين والتلاميذ من جهلان!<br>في آخر كل مرحلة اضرب فقاعة الجواب الصحيح. ▼ يدخلك الأنابيب.</p>
+        <label class="easy"><input type="checkbox" id="easy"> مساعدة: يمشي لحاله وأنت بس تقفز</label>
+        <label class="easy" id="lvRow" hidden>ابدأ من: <select id="lv"><option value="0">القصة ثم المرحلة ١ · المنامة</option><option value="1">المرحلة ٢ · قلعة البحرين</option><option value="2">المرحلة ٣ · الرفاع والصخير</option><option value="3">المرحلة ٤ · جسر الملك فهد</option><option value="4">المرحلة ٥ · أعماق الخليج</option><option value="5">المرحلة ٦ · الغابة</option><option value="6">المرحلة ٧ · قلعة الثلج</option><option value="7">المرحلة ٨ · عرين جهلان</option></select></label>
+        <button id="optx" class="tbtn gold sm">تم</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="touch" hidden>
+    <div class="pad left" id="dpad">
+      <button data-k="down" class="dn" aria-label="انحناء">▼</button>
+      <div class="lr">
+        <button data-k="left" class="arw" aria-label="يسار">◀</button>
+        <button data-k="right" class="arw" aria-label="يمين">▶</button>
+      </div>
+    </div>
+    <div class="pad right" id="apad">
+      <button data-k="atk" class="b atk"><i>☾</i><span>نور</span></button>
+      <button data-k="run" class="b run"><i>⚡</i><span>جري</span></button>
+      <button data-k="jump" class="b jump"><i>⬆</i><span>قفز</span></button>
+    </div>
+  </div>
+</div>
+<script src="bg.js?v=60"></script>
+<script src="bgthemes.js?v=60"></script>
+<script src="questions.js?v=26"></script>
+<script src="levels.js?v=90"></script>
+<script src="story.js?v=110"></script>
+<script src="boss.js?v=110"></script>
+<script src="finale.js?v=101"></script>
+<script src="monsters.js?v=122"></script>
+<script src="sound.js?v=4"></script>
+<script src="powers.js?v=133"></script>
+<script src="game.js?v=151"></script>
+<script src="assets/title/meta.js?v=40"></script>
+<script src="title.js?v=60"></script>
+<script src="menu.js?v=105"></script>
+<script src="../../pwa.js"></script>
+</body>
+</html>

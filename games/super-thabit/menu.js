@@ -1,0 +1,51 @@
+'use strict';
+/* الواجهة: شاشة البداية ← (إكمال | لعبة جديدة) ← المستوى ← اللعب. الحفظ على الجهاز فقط */
+const SAVE_KEY = 'super-thabit-save-v1', DONE_KEY = 'super-thabit-done-v1';
+function readSave() { try { return JSON.parse(localStorage.getItem(SAVE_KEY) || 'null'); } catch (e) { return null; } }
+function saveProgress() { try { localStorage.setItem(SAVE_KEY, JSON.stringify({ lv: curLv, diff, pens: penCount, lives, big: !!(P && P.big), hoop: hasHoop, easy })); } catch (e) { } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
+function initAudio() { try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); AC.resume(); } catch (e) { } }
+// الواجهة كلها فوق نفس الشعار: title (اضغط للبدء) ← menu (لعبة جديدة/إكمال) ← diff (المستوى)
+let panel = 'title';
+function showPanel(id) {
+  panel = id; $('title').hidden = false; $('menu').hidden = id !== 'menu'; $('diff').hidden = id !== 'diff'; $('opts').hidden = true;
+  if (id === 'title') { titleStart(); } else if (!tRun) titleStart();
+  titleMode(id === 'title' ? 'title' : 'menu');
+}
+function leaveMenu() { $('menu').hidden = true; $('diff').hidden = true; $('opts').hidden = true; $('title').hidden = true; titleStop(); }
+function showTitle() { state = 'menu'; showPanel('title'); }
+function finishedOnce() { try { return !!localStorage.getItem(DONE_KEY); } catch (e) { return false; } }
+function refreshMenu() { $('lvRow').hidden = !finishedOnce(); const s = readSave(); $('cont').hidden = !s; try { $('doneBadge').hidden = !localStorage.getItem(DONE_KEY); } catch (e) { } }
+function goFull() { // أندرويد: شاشة كاملة وقفل العرض (آيفون ما يدعمها — هناك لفّ الصفحة بالـCSS)
+  try { const d = document.documentElement; if (isTouch && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { }
+}
+function openMenu() { initAudio(); goFull(); refreshMenu(); showPanel('menu'); }
+function titlePress() { if (panel !== 'title') return; if (!titleReady()) { initAudio(); titleSkip(); return; } openMenu(); }
+$('tcv').addEventListener('click', titlePress);
+$('title').addEventListener('click', e => { if (e.target === $('title')) titlePress(); });
+addEventListener('keydown', e => {
+  if ($('title').hidden || (e.key !== 'Enter' && e.key !== ' ')) return; e.preventDefault();
+  if (panel === 'title') titlePress(); else if (panel === 'menu') ($('cont').hidden ? $('newg') : $('cont')).click();
+});
+$('newg').addEventListener('click', () => showPanel('diff'));
+$('back').addEventListener('click', () => showPanel('menu'));
+$('optb').addEventListener('click', () => { $('opts').hidden = false; });
+$('optx').addEventListener('click', () => { $('opts').hidden = true; });
+$('cont').addEventListener('click', () => {
+  const s = readSave(); if (!s) return; initAudio(); leaveMenu(); diff = s.diff | 0; easy = !!s.easy; window.__save = true;
+  startGame(Math.min(LEVELS.length - 1, s.lv | 0)); lives = Math.max(3, s.lives | 0); penCount = s.pens | 0; hasHoop = !!s.hoop; if (s.big) P.big = true;
+});
+for (const b of document.querySelectorAll('.dbtn')) b.addEventListener('click', () => {
+  initAudio(); diff = +b.dataset.d; easy = $('easy').checked; clearSave(); window.__save = true; leaveMenu(); // تعريف الوحوش ما يتصفّر: كل وحش يتعرّف عليه مرة وحدة بس في كل المراحل
+  const sel = (finishedOnce() && !$('lvRow').hidden) ? +$('lv').value : 0; if (sel === 0) beginStory(); else startGame(sel); // اختيار المرحلة لمن ختم اللعبة مرة فقط
+});
+// انتهت اللعبة: نحفظ أنه أنهى، ونرجع للواجهة (لعبة جديدة فقط)
+function finishGame() {
+  try { localStorage.setItem(DONE_KEY, '1'); } catch (e) { } clearSave(); window.__save = false; diff = 0;
+  startTrans(() => { goLevel(0, true); state = 'menu'; particles = []; refreshMenu(); $('cont').hidden = true; showPanel('title'); }, .6);
+}
+cv.addEventListener('pointerdown', finalePress); addEventListener('pointerup', finaleRelease);
+addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (state === 'credits' || state === 'success')) finalePress(); });
+addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') finaleRelease(); });
+
+if (!$('title').hidden) { titleStart(); panel = 'title'; }
