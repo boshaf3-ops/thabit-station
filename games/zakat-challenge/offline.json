@@ -1,5 +1,5 @@
 {
-  "version": 5,
+  "version": 6,
   "files": [
     "./",
     "index.html",
@@ -16,6 +16,9 @@
     "assets/i-base.webp",
     "assets/i-check.webp",
     "assets/i-stars.webp",
-    "assets/i-text.webp"
+    "assets/i-text.webp",
+    "cert.js",
+    "assets/institute.png",
+    "assets/club.png"
   ]
 }

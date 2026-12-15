@@ -479,3 +479,78 @@ body[data-lv="5"] .clock.crit, body[data-lv="6"] .clock.crit, body[data-lv="7"] 
   .lvl small { font-size: .7rem; }
 }
 @media (max-width: 380px) { .lvl small { font-size: .64rem; letter-spacing: -.01em; } }
+
+/* أسئلة السحب والإفلات */
+.sortq { display: grid; gap: 10px; margin-top: 10px; grid-template-columns: minmax(0, 1fr); }
+.zone { border-radius: 18px; padding: 8px; border: 1px dashed rgba(255, 255, 255, .95); background: linear-gradient(150deg, rgba(255, 255, 255, .5), rgba(255, 255, 255, .14)); box-shadow: inset 0 2px 8px rgba(20, 80, 120, .12); transition: background .2s, box-shadow .2s, border-color .2s; }
+.zone.over { border-style: solid; border-color: var(--accent); box-shadow: inset 0 2px 8px rgba(20, 80, 120, .12), 0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent); background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 28%, rgba(255, 255, 255, .6)), rgba(255, 255, 255, .2)); }
+.zone.ans { border-color: color-mix(in srgb, var(--accent) 55%, white); }
+.zhead { font-size: .8rem; font-weight: 900; color: var(--tx2); opacity: .85; padding: 0 6px 6px; }
+.zbox { display: flex; flex-wrap: wrap; gap: 8px; min-height: 56px; align-content: flex-start; }
+.zone.ans .zbox:empty::before { content: attr(data-ph); display: grid; place-items: center; width: 100%; min-height: 56px; color: var(--tx2); opacity: .6; font-weight: 700; font-size: .92rem; }
+.piece {
+  position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; text-align: right; max-width: 100%;
+  padding: 8px 14px 8px 12px; min-height: 44px; border-radius: 14px; font-weight: 800; font-size: .95rem; line-height: 1.5; color: var(--tx);
+  background: linear-gradient(150deg, var(--g1), var(--g2)); border: 1px solid var(--gline); backdrop-filter: blur(10px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9), 0 4px 10px var(--gsh); transition: box-shadow .2s;
+}
+.zone.ans .piece { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 80%, #fff), color-mix(in srgb, var(--accent) 56%, transparent)); color: #fff; text-shadow: 0 1px 3px rgba(0, 50, 90, .4); border-color: rgba(255, 255, 255, .95); box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, .9), 0 6px 14px color-mix(in srgb, var(--accent) 40%, transparent); }
+body[data-lv="5"] .zone.ans .piece, body[data-lv="6"] .zone.ans .piece, body[data-lv="7"] .zone.ans .piece { background: linear-gradient(150deg, color-mix(in srgb, var(--accent) 52%, rgba(0, 0, 0, .15)), color-mix(in srgb, var(--accent) 22%, transparent)); }
+body[data-lv="5"] .zone, body[data-lv="6"] .zone, body[data-lv="7"] .zone { background: linear-gradient(150deg, rgba(255, 255, 255, .1), rgba(255, 255, 255, .03)); border-color: rgba(255, 255, 255, .35); }
+.piece.lifting { opacity: .3; }
+.piece.ghost { position: fixed; left: 0; top: 0; z-index: 40; margin: 0; pointer-events: none; opacity: .95; box-shadow: 0 16px 34px rgba(0, 30, 60, .4); transition: none; }
+@media (min-width: 640px) { .sortq { grid-template-columns: 1fr 1fr; align-items: start; } .zone.ans { order: -1; } }
+
+/* ---------- شاشة النهاية: خسارة وفوز ---------- */
+.endp h2 small { display: block; font-size: 1.05rem; font-weight: 800; color: var(--tx2); -webkit-text-fill-color: var(--tx2); margin-bottom: 2px; }
+.endp h2.win { font-size: 2.1rem; }
+.stormArt { width: min(86vw, 330px); height: auto; border-radius: 26px; box-shadow: 0 14px 34px rgba(10, 24, 56, .45), inset 0 0 0 2px rgba(255, 255, 255, .25); }
+.stormArt .flash { opacity: 0; animation: flash 3.6s infinite; }
+.stormArt .bolt { opacity: 0; }
+.stormArt .b1 { animation: bolt 3.6s infinite; }
+.stormArt .b2 { animation: bolt 3.6s infinite 1.5s; }
+.stormArt .rain path { animation: rain .9s linear infinite; }
+.stormArt .c1 { animation: drift 7s ease-in-out infinite alternate; }
+.stormArt .c2 { animation: drift 8s ease-in-out infinite alternate-reverse; }
+.stormArt .sad { animation: sadBob 3s ease-in-out infinite; transform-origin: 150px 190px; }
+.stormArt .tear { animation: tear 2.2s ease-in infinite; }
+@keyframes flash { 0%, 6%, 100% { opacity: 0; } 7% { opacity: .55; } 9% { opacity: .08; } 11% { opacity: .4; } 16% { opacity: 0; } 45% { opacity: 0; } 46% { opacity: .35; } 52% { opacity: 0; } }
+@keyframes bolt { 0%, 5%, 100% { opacity: 0; } 7% { opacity: 1; } 11% { opacity: .35; } 13% { opacity: 1; } 38% { opacity: .9; } 46% { opacity: 0; } }
+@keyframes rain { from { transform: translateY(-16px); opacity: 0; } 30% { opacity: .9; } to { transform: translateY(60px); opacity: 0; } }
+@keyframes drift { to { transform: translateX(14px); } }
+@keyframes sadBob { 50% { transform: translateY(4px) scale(.98); } }
+@keyframes tear { 0% { transform: translateY(0); opacity: 0; } 25% { opacity: 1; } 100% { transform: translateY(26px); opacity: 0; } }
+.endp.lose { box-shadow: 0 0 0 3px rgba(163, 24, 44, .25); }
+.winArt { display: grid; justify-items: center; gap: 4px; }
+.winLogo { width: min(34vw, 120px, 15vh); height: auto; animation: winPop .8s cubic-bezier(.3, 1.6, .5, 1) both; }
+.medal { width: min(44vw, 170px, 24vh); filter: drop-shadow(0 12px 18px rgba(138, 90, 0, .45)); animation: medalIn 1s .25s cubic-bezier(.3, 1.5, .5, 1) both, medalSway 4s 1.3s ease-in-out infinite; transform-origin: 50% 8%; }
+.medal .shine { animation: shine 3.2s 1.4s ease-in-out infinite; }
+@keyframes winPop { from { transform: scale(.3); opacity: 0; } }
+@keyframes medalIn { from { transform: translateY(-60px) rotate(-14deg) scale(.4); opacity: 0; } }
+@keyframes medalSway { 50% { transform: rotate(3deg); } 0%, 100% { transform: rotate(-3deg); } }
+@keyframes shine { 0% { transform: translateX(0) rotate(20deg); } 45%, 100% { transform: translateX(300px) rotate(20deg); } }
+#getCert { animation: certPulse 1.8s ease-in-out infinite; }
+@keyframes certPulse { 50% { transform: scale(1.04); } }
+@media (prefers-reduced-motion: reduce) { .stormArt *, .medal, .medal *, .winLogo, #getCert { animation: none !important; } .stormArt .b1 { opacity: 1; } }
+
+/* ---------- الاسم والشهادة ---------- */
+.nameBox > form { display: grid; justify-items: center; gap: 10px; width: min(92vw, 380px); padding: 20px 18px; border-radius: 28px; text-align: center;
+  background: linear-gradient(150deg, rgba(255, 255, 255, .92), rgba(236, 248, 255, .8)); border: 1.5px solid #fff; backdrop-filter: blur(18px);
+  box-shadow: inset 0 1.5px 0 #fff, 0 24px 60px rgba(0, 20, 50, .38); }
+.nameBox > form img { width: 84px; height: auto; }
+.nameBox h3 { font-size: 1.5rem; font-weight: 900; color: var(--deep); }
+.nameBox p { color: var(--tx2); line-height: 1.7; font-size: .92rem; }
+.nameBox input { width: 100%; min-height: 54px; padding: 8px 16px; border-radius: 16px; border: 2px solid #b9d9ea; background: #fff; text-align: center; font: inherit; font-size: 1.3rem; font-weight: 800; color: var(--deep); outline: none; }
+.nameBox input:focus { border-color: var(--blue); box-shadow: 0 0 0 4px rgba(23, 184, 220, .22); }
+.certv { position: fixed; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 12px; overflow: auto; background: rgba(10, 20, 40, .88); backdrop-filter: blur(6px); }
+.certv[hidden] { display: none; }
+.certBar { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.certv canvas { width: min(100%, 1100px); height: auto; border-radius: 10px; box-shadow: 0 20px 60px rgba(0, 0, 0, .6); background: #fff; flex: none; }
+@media print {
+  @page { size: A4 landscape; margin: 0; }
+  body.printing > *:not(#certv) { display: none !important; }
+  body.printing .certv { position: static; background: #fff; padding: 0; overflow: visible; backdrop-filter: none; }
+  body.printing .certBar { display: none; }
+  body.printing .certv canvas { width: 100vw; height: auto; border-radius: 0; box-shadow: none; }
+}
+.nameBox > form p { color: #47607a; }

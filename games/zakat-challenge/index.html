@@ -110,11 +110,12 @@
 <!-- النهاية -->
 <main class="screen" id="end" hidden>
   <div class="hero">
-    <section class="panel endp">
-      <img class="mark" src="assets/mark.webp" alt="" width="450" height="400">
+    <section class="panel endp" id="endp">
+      <div id="endArt" aria-hidden="true"></div>
       <h2 id="endTitle"></h2>
       <p class="lead" id="endText"></p>
       <p class="record" id="endRecord"></p>
+      <button class="btn go huge" id="getCert" hidden>🎓 احصل على شهادتك</button>
       <p class="once">كانت لك محاولة واحدة وانتهت. إذا فتح المعلم التحدي من جديد ستُتاح لك محاولة ثانية.</p>
       <div class="row">
         <a class="btn go" href="../../">محطة ثابت</a>
@@ -133,6 +134,25 @@
   </div>
 </div>
 
+<div class="confirm nameBox" id="nameBox" hidden role="dialog" aria-modal="true" aria-labelledby="nbTitle">
+  <form>
+    <img src="assets/mark.webp" alt="" width="450" height="400">
+    <h3 id="nbTitle">اكتب اسمك</h3>
+    <p>يظهر اسمك على الشهادة، ويبقى على جهازك فقط ولا يُرسل لأي جهة.</p>
+    <input id="nbInput" type="text" maxlength="40" autocomplete="off" placeholder="الاسم الثلاثي" aria-label="اسمك">
+    <div class="row"><button class="btn go" id="nbOk" type="submit">موافق</button><button class="btn alt" id="nbCancel" type="button">إلغاء</button></div>
+  </form>
+</div>
+
+<div class="certv" id="certv" hidden role="dialog" aria-modal="true" aria-label="شهادتك">
+  <div class="certBar">
+    <button class="btn go" id="cvSave">⬇ حفظ كصورة</button>
+    <button class="btn alt" id="cvPrint">🖨 طباعة</button>
+    <button class="btn alt" id="cvClose">إغلاق</button>
+  </div>
+  <canvas id="certCanvas" width="2000" height="1414"></canvas>
+</div>
+
 <div class="levelup" id="levelup" hidden>
   <div><span id="luEmb"></span><b class="hoo">🎉 مبروك!</b><p id="luText"></p><strong id="luName"></strong><em id="luMood"></em><button class="btn go" id="luGo">المتابعة</button></div>
 </div>
@@ -142,6 +162,7 @@
 <script src="bank.js"></script>
 <script src="sky.js"></script>
 <script src="intro.js"></script>
+<script src="cert.js"></script>
 <script src="app.js"></script>
 <script src="../../pwa.js"></script>
 </body>

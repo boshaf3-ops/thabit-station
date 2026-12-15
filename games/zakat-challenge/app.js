@@ -243,10 +243,60 @@ function updateClock() {
   $('clock').classList.toggle('crit', left < 2 * 60 * 1000);
 }
 
+/* ---------- أسئلة السحب والإفلات ---------- */
+function buildSort(q, i, body, card) {
+  body.className = 'sortq';
+  const mk = (cls, title, ph) => {
+    const z = document.createElement('div'); z.className = 'zone ' + cls;
+    z.innerHTML = `<div class="zhead">${title}</div><div class="zbox" data-ph="${ph}"></div>`;
+    return z;
+  };
+  const pool = mk('pool', 'العبارات', ''), ans = mk('ans', 'صندوق الإجابة', 'اسحب الصحيح إلى هنا');
+  const pbox = pool.querySelector('.zbox'), abox = ans.querySelector('.zbox');
+  const sync = () => { answers[i] = [...abox.children].map((c) => +c.dataset.k); changed(i, card); };
+  const moveTo = (chip, box) => { if (chip.parentNode === box) return; box.append(chip); chip.animate([{ scale: .85, opacity: .5 }, { scale: 1, opacity: 1 }], { duration: 220, easing: 'cubic-bezier(.3,1.6,.5,1)' }); sync(); };
+  const zoneAt = (x, y) => { const el = document.elementFromPoint(x, y); const z = el && el.closest && el.closest('.zone'); return z && body.contains(z) ? z : null; };
+  q.items.forEach((text, k) => {
+    const c = document.createElement('button');
+    c.type = 'button'; c.className = 'piece'; c.dataset.k = k; c.textContent = text;
+    c.onclick = (e) => { if (e.detail === 0 && !locked) moveTo(c, c.parentNode === abox ? pbox : abox); }; // لوحة المفاتيح
+    c.onpointerdown = (e) => {
+      if (locked || e.button > 0) return;
+      const sx = e.clientX, sy = e.clientY, r = c.getBoundingClientRect(), dx = sx - r.left, dy = sy - r.top;
+      let ghost = null, over = null;
+      c.setPointerCapture(e.pointerId);
+      const mv = (ev) => {
+        if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 7) {
+          ghost = c.cloneNode(true); ghost.classList.add('ghost'); ghost.style.width = r.width + 'px';
+          document.body.append(ghost); c.classList.add('lifting');
+        }
+        if (!ghost) return;
+        ghost.style.transform = `translate(${ev.clientX - dx}px, ${ev.clientY - dy}px) rotate(-3deg) scale(1.04)`;
+        const z = zoneAt(ev.clientX, ev.clientY);
+        if (z !== over) { over && over.classList.remove('over'); over = z; over && over.classList.add('over'); }
+      };
+      const up = (ev) => {
+        c.removeEventListener('pointermove', mv); c.removeEventListener('pointerup', up); c.removeEventListener('pointercancel', up);
+        over && over.classList.remove('over'); c.classList.remove('lifting');
+        if (ghost) {
+          ghost.remove();
+          const z = ev.type === 'pointercancel' ? null : zoneAt(ev.clientX, ev.clientY);
+          if (z) moveTo(c, z.querySelector('.zbox'));
+        } else if (ev.type === 'pointerup') {
+          moveTo(c, c.parentNode === abox ? pbox : abox); // لمسة = نقل
+        }
+      };
+      c.addEventListener('pointermove', mv); c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up);
+    };
+    pbox.append(c);
+  });
+  body.append(pool, ans);
+}
+
 /* ---------- رسم الأسئلة ---------- */
 const esc = (s) => String(s).replace(/[&<>]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]));
 const LETTERS = ['أ', 'ب', 'ج', 'د', 'هـ', 'و'];
-const CHIPS = { mc: 'اختيار من متعدد', tf: 'صح أو خطأ', num: 'مسألة حسابية', multi: 'أكثر من إجابة' };
+const CHIPS = { mc: 'اختيار من متعدد', tf: 'صح أو خطأ', num: 'مسألة حسابية', multi: 'أكثر من إجابة', sort: 'اسحب الصحيح' };
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="#fff" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 
 function renderCards() {
@@ -264,8 +314,11 @@ function renderCards() {
     card.style.animationDelay = `${Math.min(i + 1, 8) * 40}ms`;
     card.innerHTML = `<div class="qhead"><span class="no">${ar(i + 1)}</span><span class="chip">${CHIPS[q.t]}</span><span class="tick">${TICK}</span></div><p class="q">${esc(q.q)}</p>`;
     if (q.t === 'multi') card.insertAdjacentHTML('beforeend', '<p class="hint">اختر كل ما ينطبق (قد تكون أكثر من إجابة).</p>');
+    if (q.t === 'sort') card.insertAdjacentHTML('beforeend', '<p class="hint">اسحب العبارات الصحيحة فقط إلى الصندوق (أو المس العبارة لنقلها). لن يُذكر لك عددها.</p>');
     const body = document.createElement('div');
-    if (q.t === 'mc' || q.t === 'multi') {
+    if (q.t === 'sort') {
+      buildSort(q, i, body, card);
+    } else if (q.t === 'mc' || q.t === 'multi') {
       body.className = 'opts' + (q.t === 'multi' ? ' multi' : '');
       q.opts.forEach((text, k) => {
         const b = document.createElement('button');
@@ -348,13 +401,13 @@ const parse = (s) => {
 const isAnswered = (i) => {
   const a = answers[i], q = questions[i];
   if (q.t === 'num') return !!a && (a.due === false || (a.due === true && !Number.isNaN(parse(a.val))));
-  if (q.t === 'multi') return Array.isArray(a) && a.length > 0;
+  if (q.t === 'multi' || q.t === 'sort') return Array.isArray(a) && a.length > 0;
   return a !== undefined;
 };
 const isRight = (i) => {
   const a = answers[i], q = questions[i];
   if (q.t === 'num') return q.ok === 0 ? a.due === false : a.due === true && Math.abs(parse(a.val) - q.ok) < 1e-6;
-  if (q.t === 'multi') { const x = [...a].sort(), y = [...q.ok].sort(); return x.length === y.length && x.every((v, k) => v === y[k]); }
+  if (q.t === 'multi' || q.t === 'sort') { const x = [...a].sort(), y = [...q.ok].sort(); return x.length === y.length && x.every((v, k) => v === y[k]); }
   return a === q.ok;
 };
 
@@ -425,7 +478,7 @@ function passed() {
 function stop() { clearInterval(tick); tick = 0; }
 function finish(kind) {
   const used = Math.min(TOTAL, Math.max(0, TOTAL - (att.deadline - Date.now())));
-  att.end = { kind, level: att.level, used: kind === 'lose' ? TOTAL : used };
+  att.end = { kind, level: att.level, used: kind === 'lose' ? TOTAL : used, at: Date.now() };
   persist();
   showEnd(att.end, true);
 }
@@ -433,17 +486,20 @@ function showEnd(e, fresh) {
   stop();
   show('end');
   $('levelup').hidden = true; $('confirm').hidden = true;
-  theme(e.level);
+  theme(e.kind === 'lose' ? 4 : e.level); // الخسارة: سماء ممطرة
   const h = $('endTitle');
   const lv = lvlTitle(e.level);
   const reached = `${lv} (المستوى ${ar(e.level + 1)} من ${ar(N)})`;
+  $('endArt').innerHTML = ART[e.kind] || ART.quit;
+  $('getCert').hidden = e.kind !== 'win';
+  $('endp').className = 'panel endp ' + e.kind;
   if (e.kind === 'win') {
-    h.textContent = 'ما شاء الله! أنت «الخارق الأسطوري»';
+    h.innerHTML = '<small>مبروك عليك لقب</small>فقيه الزكاة الخارق';
     $('endText').textContent = `أنهيت المستويات السبعة في ${clockText(e.used)} من أصل ${clockText(TOTAL)}. إنجاز قليل من يصل له.`;
     $('endRecord').textContent = '';
     if (fresh) fireworks(9000, 26);
   } else if (e.kind === 'lose') {
-    h.textContent = 'انتهى الوقت ⌛';
+    h.textContent = 'انتهى الوقت! خسرت التحدي';
     $('endText').textContent = e.level === 0 ? 'ما أكملت المستوى الأول. راجع دروس الزكاة جيدًا.' : `أنجزت ${ar(e.level)} من ${ar(N)} مستويات. راجع دروس الزكاة جيدًا.`;
     $('endRecord').textContent = `وصلت إلى: ${reached}`;
   } else {
@@ -454,6 +510,38 @@ function showEnd(e, fresh) {
   h.className = e.kind === 'win' ? 'win' : e.kind === 'lose' ? 'lose' : '';
   $('again').hidden = !TEACHER;
 }
+/* رسوم شاشة النهاية: عاصفة للخسارة، وشعار وميدالية للفوز */
+const ART = {
+  lose: `<svg class="stormArt" viewBox="0 0 300 220" role="img" aria-label="غيوم وبرق ووجه حزين">
+    <defs><linearGradient id="stSky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b2540"/><stop offset="1" stop-color="#46587f"/></linearGradient>
+    <radialGradient id="stFace" cx=".4" cy=".3"><stop offset="0" stop-color="#ffe98a"/><stop offset="1" stop-color="#f2b73a"/></radialGradient></defs>
+    <rect width="300" height="220" rx="26" fill="url(#stSky)"/>
+    <rect class="flash" width="300" height="220" rx="26" fill="#fff"/>
+    <g class="rain" stroke="#9fc4ec" stroke-width="2.4" stroke-linecap="round" opacity=".8"><path d="M40 110v16M72 120v16M104 105v16M196 108v16M228 120v16M260 104v16M150 112v14"/></g>
+    <g class="cloud c1" fill="#2b3857"><circle cx="62" cy="62" r="28"/><circle cx="96" cy="50" r="34"/><circle cx="132" cy="64" r="26"/><rect x="40" y="62" width="112" height="28" rx="14"/></g>
+    <g class="cloud c2" fill="#35456a"><circle cx="176" cy="56" r="26"/><circle cx="210" cy="44" r="34"/><circle cx="246" cy="60" r="26"/><rect x="154" y="58" width="116" height="30" rx="15"/></g>
+    <path class="bolt b1" d="M92 84 L72 130 L90 130 L76 176 L118 116 L98 116 L112 84z" fill="#ffe27a" stroke="#fff6c2" stroke-width="2" stroke-linejoin="round"/>
+    <path class="bolt b2" d="M226 82 L210 118 L224 118 L214 152 L246 106 L232 106 L242 82z" fill="#ffe27a" stroke="#fff6c2" stroke-width="2" stroke-linejoin="round"/>
+    <g class="sad"><circle cx="150" cy="150" r="40" fill="url(#stFace)" stroke="#d9972a" stroke-width="3"/>
+      <path d="M126 139l20-7M174 139l-20-7" stroke="#6b4210" stroke-width="4.5" stroke-linecap="round"/>
+      <circle cx="136" cy="148" r="5" fill="#3d2406"/><circle cx="164" cy="148" r="5" fill="#3d2406"/>
+      <path d="M133 175q17-17 34 0" fill="none" stroke="#3d2406" stroke-width="5" stroke-linecap="round"/>
+      <path class="tear" d="M126 156q6 9 0 14q-7-5 0-14z" fill="#6ad0ff"/></g>
+  </svg>`,
+  win: `<div class="winArt"><img class="winLogo" src="assets/mark.webp" alt="" width="450" height="400">
+    <svg class="medal" viewBox="0 0 220 250" role="img" aria-label="ميدالية">
+    <defs><linearGradient id="mdG" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff2b0"/><stop offset=".5" stop-color="#f0b72f"/><stop offset="1" stop-color="#b5780f"/></linearGradient>
+    <linearGradient id="mdR1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff6b4a"/><stop offset="1" stop-color="#c32b41"/></linearGradient>
+    <linearGradient id="mdR2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2ec0e8"/><stop offset="1" stop-color="#1b6fc4"/></linearGradient>
+    <clipPath id="mdClip"><circle cx="110" cy="132" r="76"/></clipPath></defs>
+    <path d="M62 8h46l24 110-34 12z" fill="url(#mdR1)"/><path d="M158 8h-46l-24 110 34 12z" fill="url(#mdR2)"/>
+    <circle cx="110" cy="132" r="84" fill="url(#mdG)"/><circle cx="110" cy="132" r="76" fill="#ffd45a" stroke="#fff3bd" stroke-width="3"/>
+    <circle cx="110" cy="132" r="62" fill="none" stroke="#b5780f" stroke-width="3" stroke-dasharray="3 6" opacity=".6"/>
+    <path d="M110 84l12 29 31 3-24 21 8 31-27-17-27 17 8-31-24-21 31-3z" fill="url(#mdG)" stroke="#9a620a" stroke-width="3" stroke-linejoin="round"/>
+    <text x="110" y="196" text-anchor="middle" font-size="26" font-weight="900" fill="#8a5a00" font-family="Cairo,sans-serif">٧ / ٧</text>
+    <g clip-path="url(#mdClip)"><rect class="shine" x="-60" y="40" width="34" height="200" fill="#fff" opacity=".55" transform="rotate(20 110 132)"/></g></svg></div>`,
+  quit: '<img class="mark" src="assets/mark.webp" alt="" width="450" height="400">',
+};
 function win() { finish('win'); }
 function lose() { if (att && !att.end) finish('lose'); }
 
@@ -463,7 +551,7 @@ const closeConfirm = () => { $('confirm').hidden = true; };
 $('quit').onclick = openConfirm;
 $('cfStay').onclick = closeConfirm;
 $('cfQuit').onclick = () => { closeConfirm(); if (att && !att.end) finish('quit'); };
-addEventListener('keydown', (e) => { if (e.key === 'Escape') closeConfirm(); });
+addEventListener('keydown', (e) => { if (e.key === 'Escape') { closeConfirm(); $('certv').hidden = true; $('nameBox').hidden = true; } });
 
 /* ---------- الألعاب النارية ---------- */
 const COLORS = ['#17b8dc', '#ffc82e', '#ff7a2d', '#12bf86', '#ff5d8f', '#6c8cff'];
@@ -509,6 +597,38 @@ function fireworks(duration, bursts) {
 /* ---------- ربط الأزرار ---------- */
 $('start').onclick = begin;
 $('next').onclick = next;
+/* ---------- الشهادة ---------- */
+const CERT_DESIGN = 0; // رقم التصميم المعتمد (٠ = الأول)
+let certReady = null;
+function nameOpen() {
+  $('nbInput').value = (att && att.end && att.end.name) || '';
+  $('nameBox').hidden = false; $('nbInput').focus();
+}
+$('getCert').onclick = nameOpen;
+$('nbCancel').onclick = () => { $('nameBox').hidden = true; };
+$('nameBox').querySelector('form').onsubmit = async (ev) => {
+  ev.preventDefault();
+  const name = $('nbInput').value.replace(/\s+/g, ' ').trim();
+  if (!name) { $('nbInput').focus(); return; }
+  att.end.name = name; persist();
+  $('nameBox').hidden = true;
+  await showCert();
+};
+async function showCert() {
+  certReady = certReady || Cert.load('');
+  await certReady;
+  Cert.render($('certCanvas'), CERT_DESIGN, { name: att.end.name, date: new Date(att.end.at || Date.now()) });
+  $('certv').hidden = false; $('cvSave').focus();
+}
+$('cvClose').onclick = () => { $('certv').hidden = true; };
+$('cvPrint').onclick = () => { document.body.classList.add('printing'); setTimeout(() => { print(); document.body.classList.remove('printing'); }, 50); };
+$('cvSave').onclick = () => {
+  $('certCanvas').toBlob((b) => {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'شهادة-تحدي-الزكاة.png';
+    document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  }, 'image/png');
+};
+
 $('again').onclick = () => { att = null; home(); }; // للمعلم فقط (زره مخفي عن الطلاب)
 // ما نحدّث الصفحة وسط التحدي
 window.thabitBusy = () => screen === 'play';
