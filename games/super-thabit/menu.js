@@ -49,3 +49,17 @@ addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && (
 addEventListener('keyup', e => { if (e.key === 'Enter' || e.key === ' ') finaleRelease(); });
 
 if (!$('title').hidden) { titleStart(); panel = 'title'; }
+
+/* ---------- زر الخطوط الثلاثة: إيقاف مؤقت ثم متابعة أو خروج للقائمة الرئيسية ---------- */
+function setPause(v) { paused = v; $('pause').hidden = !v; if (v) { fx.chargeStop(); for (const k in keys) keys[k] = false; } }
+function exitToMenu() {
+  setPause(false); fx.chargeStop(); for (const k in keys) keys[k] = false; waves.length = 0; particles = [];
+  goLevel(0, true); state = 'menu'; refreshMenu(); showPanel('menu');
+}
+cv.addEventListener('pointerdown', e => {
+  if (!hambOn() || paused) return; const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+  if (x >= HAMB.x - 6 && x <= HAMB.x + HAMB.w + 6 && y >= HAMB.y - 6 && y <= HAMB.y + HAMB.h + 6) { e.stopImmediatePropagation(); e.preventDefault(); initAudio(); setPause(true); }
+}, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && (paused || (hambOn() && state !== 'story'))) { e.preventDefault(); setPause(!paused); } });
+$('presume').addEventListener('click', () => setPause(false));
+$('pexit').addEventListener('click', exitToMenu);

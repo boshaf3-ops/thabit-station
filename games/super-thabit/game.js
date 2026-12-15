@@ -1009,6 +1009,7 @@ function drawHoop(cx, cy, k) {
   blitS('fh_idle' + (Math.floor(time * 3) % 2), cx, cy + 12 * k, 1.05 * k, false); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - r * .55, cy - r * .55, 5 * k, 3 * k);
 }
 function drawHUD() {
+  if (hambOn()) { HAMB.x = W - 134; ctx.fillStyle = 'rgba(16,33,58,.62)'; ctx.fillRect(HAMB.x, HAMB.y, HAMB.w, HAMB.h); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) ctx.fillRect(HAMB.x + 8, HAMB.y + 6 + i * 6, HAMB.w - 16, 3); }
   if (hasHoop) drawHoop(W - 26, 62 + Math.sin(time * 4) * 2, .85);
   blit('headIcon', W - 40, 8, false); text(ar(lives) + '×', W - 48, 24, 22, '#fff', 'right', '#10213a', 'ltr');
   blit('pen_red0', 14, 8, false); text('×' + ar(penCount), 48, 24, 22, '#fff', 'left', '#10213a', 'ltr'); ctx.font = '900 22px Cairo'; const pw = ctx.measureText('×' + ar(penCount)).width; text('/ ' + ar(100), 48 + pw + 6, 25, 15, '#cfe6ff', 'left', '#10213a', 'ltr');
@@ -1121,10 +1122,12 @@ function render() {
 }
 
 /* ---------- الحلقة ---------- */
-let last = 0, acc = 0;
+let last = 0, acc = 0, paused = false;
+const HAMB = { x: 0, y: 6, w: 34, h: 26 }; // زر الخطوط الثلاثة (إحداثيات اللعبة؛ x يُحسب من العرض)
+const hambOn = () => ['play', 'monIntro', 'gift', 'card', 'win', 'dying', 'lifeScreen', 'rescue', 'warp', 'transit'].includes(state);
 function frame(ts) {
   const dt = Math.min(.1, (ts - last) / 1000 || 0); last = ts; acc += dt;
-  let n = 0; while (acc >= 1 / 60 && n++ < 6) { update(1 / 60); acc -= 1 / 60; }
+  let n = 0; if (paused) acc = 0; while (!paused && acc >= 1 / 60 && n++ < 6) { update(1 / 60); acc -= 1 / 60; }
   render(); requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerdown', () => { if (state === 'gift') giftTap = true; else if (state === 'monIntro') monTap = true; else if (state === 'story') storyNext(); else if (state === 'card' && cardT < 2.6) cardT = 0; });
