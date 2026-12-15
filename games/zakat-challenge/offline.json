@@ -1,0 +1,21 @@
+{
+  "version": 3,
+  "files": [
+    "./",
+    "index.html",
+    "style.css",
+    "bank.js",
+    "status.js",
+    "sky.js",
+    "intro.js",
+    "app.js",
+    "assets/cairo.ttf",
+    "assets/cover.jpg",
+    "assets/logo.webp",
+    "assets/mark.webp",
+    "assets/i-base.webp",
+    "assets/i-check.webp",
+    "assets/i-stars.webp",
+    "assets/i-text.webp"
+  ]
+}
