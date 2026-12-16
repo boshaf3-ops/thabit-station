@@ -13,11 +13,21 @@ const $ = id => document.getElementById(id);
 /* ---------- الحجم ---------- */
 if (isTouch) { $('touch').hidden = false; document.documentElement.classList.add('touch'); }
 function fit() {
-  const st = $('stage'), sw = st.clientWidth || innerWidth, sh = st.clientHeight || innerHeight; // يتجاهل لفّ المسرح في الوضع الواقف
+  const st = $('stage'), tc = $('touch'), sw = st.clientWidth || innerWidth, sh = st.clientHeight || innerHeight;
   let s = Math.min(sw / W, sh / H);
   if (s >= 2 && !isTouch) s = Math.floor(s);
-  cv.style.width = Math.floor(W * s) + 'px'; cv.style.height = Math.floor(H * s) + 'px';
-  st.classList.toggle('top', isTouch && sh - H * s >= 150); // آيباد: اللعبة فوق والأزرار بالشريط الحر تحت
+  const gw = Math.floor(W * s), gh = Math.floor(H * s);
+  cv.style.width = gw + 'px'; cv.style.height = gh + 'px';
+  const stk = isTouch && sh - gh >= 150; // واقف أو آيباد: اللعبة فوق والتحكم تحت
+  st.classList.toggle('top', stk);
+  let u, bm;
+  if (stk) { // وضع الطول: اللعبة بنص المساحة فوق التحكم، والتحكم ثابت تحت
+    u = Math.max(40, Math.min(sw / 8.3, (sh - gh) * .3, 112)); bm = u * .8;
+    cv.style.setProperty('--gt', Math.max(8, (sh - (u * 3.3 + bm + 24) - gh) / 2) + 'px');
+  } else { // وضع العرض: التحكم شفاف فوق اللعبة
+    u = Math.max(40, Math.min(sh * .15, sw * .075, 100)); bm = u * .3; cv.style.removeProperty('--gt');
+  }
+  tc.style.setProperty('--u', u + 'px'); tc.style.setProperty('--bm', bm + 'px');
 }
 ARENA_W = ARENA_COLS * T - 20; addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); fit();
 
@@ -49,24 +59,23 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (pts.delete(e.pointerId)) apply(); });
   addEventListener('blur', () => { pts.clear(); apply(); });
 })();
-// عصا تناظرية عائمة (يسار): حط إصبعك وحرّكه يمين/يسار/تحت/فوق بدون ما ترفعه. تظهر تحت إصبعك وترجع مكانها لما ترفع
+// عصا تناظرية ثابتة (يسار): مركزها ثابت ما يتحرك؛ حط إصبعك بأي مكان بمنطقتها وسحبه يمين/يسار/تحت/فوق بدون ما ترفعه
 (function () {
-  const zone = $('dzone'), base = $('sbase'), knob = $('sknob'), tc = $('touch'); let id = null, cx = 0, cy = 0, R = 60;
-  const rest = () => { base.style.left = ''; base.style.top = ''; base.style.bottom = ''; base.classList.remove('act'); knob.style.transform = 'translate(-50%,-50%)'; };
-  function setKeys(dx, dy) {
-    const L = dx < -.25 * R, Rr = dx > .25 * R, D = dy > .55 * R, U = dy < -.6 * R;
+  const zone = $('dzone'), base = $('sbase'), knob = $('sknob'); let id = null, cx = 0, cy = 0, R = 60;
+  const rest = () => { base.classList.remove('act'); knob.style.transform = 'translate(-50%,-50%)'; };
+  function setKeys(dx, dy) { /* يمين/يسار بعد منطقة ميتة، وتحت/فوق بس لما تقرب من الحافة (ما يطير ولا ينزل بالغلط وأنت تلف) */
+    const L = dx < -.28 * R, Rr = dx > .28 * R, D = dy > .62 * R, U = dy < -.8 * R;
     for (const [k, v] of [['left', L], ['right', Rr], ['down', D], ['jump', U]]) if (keys[k] !== v) setKey(k, v);
   }
   function move(e) {
-    let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy) || 1, m = Math.min(d, R); const kx = dx / d * m, ky = dy / d * m;
-    knob.style.transform = 'translate(calc(-50% + ' + kx + 'px), calc(-50% + ' + ky + 'px))'; setKeys(dx, dy);
+    const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1, m = Math.min(d, R);
+    knob.style.transform = 'translate(calc(-50% + ' + (dx / d * m) + 'px), calc(-50% + ' + (dy / d * m) + 'px))'; setKeys(dx, dy);
   }
   zone.addEventListener('pointerdown', e => {
-    if (state === 'gift' || state === 'monIntro' || state === 'card') cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: false })); // البطاقات والمشاهد تكمل بلمسة
     if (id !== null) return; e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { }
-    const t = tc.getBoundingClientRect(), br = base.getBoundingClientRect(); R = br.width / 2 * .8;
-    cx = Math.max(t.left + br.width / 2 + 4, Math.min(e.clientX, t.left + t.width * .46)); cy = Math.max(t.top + br.height / 2, Math.min(e.clientY, t.bottom - br.height / 2 - 4));
-    base.style.left = (cx - t.left - br.width / 2) + 'px'; base.style.top = (cy - t.top - br.height / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('act'); move(e);
+    if (state === 'gift' || state === 'monIntro' || state === 'card') cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: false })); // البطاقات والمشاهد تكمل بلمسة
+    const br = base.getBoundingClientRect(); cx = br.left + br.width / 2; cy = br.top + br.height / 2; R = br.width / 2 * .78;
+    base.classList.add('act'); move(e);
   });
   zone.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; setKeys(0, 0); rest(); });
@@ -1028,7 +1037,7 @@ function drawHoop(cx, cy, k) {
   blitS('fh_idle' + (Math.floor(time * 3) % 2), cx, cy + 12 * k, 1.05 * k, false); ctx.fillStyle = 'rgba(255,255,255,.85)'; ctx.fillRect(cx - r * .55, cy - r * .55, 5 * k, 3 * k);
 }
 function drawHUD() {
-  if (hambOn()) { HAMB.x = W - 134; ctx.fillStyle = 'rgba(16,33,58,.62)'; ctx.fillRect(HAMB.x, HAMB.y, HAMB.w, HAMB.h); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) ctx.fillRect(HAMB.x + 8, HAMB.y + 6 + i * 6, HAMB.w - 16, 3); }
+  if (hambOn()) { const k = Math.max(1, 30 / (cv.clientHeight / H * 26)); /* على الشاشة الصغيرة (وضع الطول) يكبر عشان الإصبع */ HAMB.w = 34 * k; HAMB.h = 26 * k; HAMB.x = W - 100 - HAMB.w; ctx.fillStyle = 'rgba(16,33,58,.62)'; ctx.fillRect(HAMB.x, HAMB.y, HAMB.w, HAMB.h); ctx.fillStyle = '#fff'; for (let i = 0; i < 3; i++) ctx.fillRect(HAMB.x + 8 * k, HAMB.y + (6 + i * 6) * k, HAMB.w - 16 * k, 3 * k); }
   if (hasHoop) drawHoop(W - 26, 62 + Math.sin(time * 4) * 2, .85);
   blit('headIcon', W - 40, 8, false); text(ar(lives) + '×', W - 48, 24, 22, '#fff', 'right', '#10213a', 'ltr');
   blit('pen_red0', 14, 8, false); text('×' + ar(penCount), 48, 24, 22, '#fff', 'left', '#10213a', 'ltr'); ctx.font = '900 22px Cairo'; const pw = ctx.measureText('×' + ar(penCount)).width; text('/ ' + ar(100), 48 + pw + 6, 25, 15, '#cfe6ff', 'left', '#10213a', 'ltr');

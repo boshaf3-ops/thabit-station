@@ -16,8 +16,8 @@ function leaveMenu() { $('menu').hidden = true; $('diff').hidden = true; $('opts
 function showTitle() { state = 'menu'; showPanel('title'); }
 function finishedOnce() { try { return !!localStorage.getItem(DONE_KEY); } catch (e) { return false; } }
 function refreshMenu() { $('lvRow').hidden = !finishedOnce(); const s = readSave(); $('cont').hidden = !s; try { $('doneBadge').hidden = !localStorage.getItem(DONE_KEY); } catch (e) { } }
-function goFull() { // أندرويد: شاشة كاملة وقفل العرض (آيفون ما يدعمها — هناك لفّ الصفحة بالـCSS)
-  try { const d = document.documentElement; if (isTouch && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).then(() => screen.orientation && screen.orientation.lock && screen.orientation.lock('landscape').catch(() => { })).catch(() => { }); } catch (e) { }
+function goFull() { // أندرويد: شاشة كاملة (الطول والعرض كلاهما مدعوم)
+  try { const d = document.documentElement; if (isTouch && !document.fullscreenElement && d.requestFullscreen) d.requestFullscreen({ navigationUI: 'hide' }).catch(() => { }); } catch (e) { }
 }
 function openMenu() { initAudio(); goFull(); refreshMenu(); showPanel('menu'); }
 function titlePress() { if (panel !== 'title') return; if (!titleReady()) { initAudio(); titleSkip(); return; } openMenu(); }
