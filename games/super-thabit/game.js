@@ -23,7 +23,7 @@ function fit() {
   let u, bm;
   if (stk) { // وضع الطول: اللعبة بنص المساحة فوق التحكم، والتحكم ثابت تحت
     u = Math.max(40, Math.min(sw / 8.3, (sh - gh) * .3, 112)); bm = u * .8;
-    cv.style.setProperty('--gt', Math.max(8, (sh - (u * 3.3 + bm + 24) - gh) / 2) + 'px');
+    cv.style.setProperty('--gt', Math.max(8, (sh - (u * 3.5 + bm + 24) - gh) / 2) + 'px');
   } else { // وضع العرض: التحكم شفاف فوق اللعبة
     u = Math.max(40, Math.min(sh * .15, sw * .075, 100)); bm = u * .3; cv.style.removeProperty('--gt');
   }
@@ -50,15 +50,24 @@ for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEven
 setInterval(() => { if (hasTouchEv && tcount === 0) releaseAllTouch(); }, 200); // حارس: ما فيه أصبع على الشاشة = ما فيه اتجاه ضاغط
 addEventListener('blur', releaseAllTouch); addEventListener('pagehide', releaseAllTouch); addEventListener('orientationchange', releaseAllTouch);
 document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllTouch(); });
-// أزرار اليمين (قفز / جري / ضربة): تتبع الإصبع لو سحبته من زر لزر بدون ما ترفعه (من الجري للقفز يقفز على طول)، والجري يبقى طالما إصبعك بدأ عليه
+// أزرار اليمين على شكل أزرار البلايستيشن: ✕ قفز · ◻ الهلال · ○ جري · △ إيقاف: تتبع الإصبع لو سحبته من زر لزر بدون ما ترفعه (من الجري للقفز يقفز على طول)، والجري يبقى طالما إصبعك بدأ عليه
 (function () {
   const btns = [...document.querySelectorAll('#apad button, #dpad2 button')], pts = new Map();
+  const groups = [...document.querySelectorAll('#apad, #dpad2')].map(p => [...p.querySelectorAll('button')].filter(b => b.dataset.k !== 'pause'));
   function apply() {
-    const on = {};
-    for (const [, p] of pts) { for (const b of btns) { const r = b.getBoundingClientRect(), m = 6; if (p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m && p.y <= r.bottom + m) on[b.dataset.k] = 1; } if (p.start === 'run') on.run = 1; }
-    for (const b of btns) { const v = !!on[b.dataset.k]; if (keys[b.dataset.k] !== v) setKey(b.dataset.k, v); b.classList.toggle('on', v); }
+    const onB = new Set(), onK = {};
+    for (const [, p] of pts) {
+      for (const gr of groups) { // بكل مجموعة نختار أقرب زر للإصبع (ما يضغط زرين بالغلط لو لمس الفراغ بينهم)
+        let best = null, bd = 1e9;
+        for (const b of gr) { const r = b.getBoundingClientRect(), m = 5; if (p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m && p.y <= r.bottom + m) { const d = Math.hypot(p.x - (r.left + r.right) / 2, p.y - (r.top + r.bottom) / 2); if (d < bd) { bd = d; best = b; } } }
+        if (best) { onB.add(best); onK[best.dataset.k] = 1; }
+      }
+      if (p.start === 'run') onK.run = 1;
+    }
+    for (const gr of groups) for (const b of gr) { b.classList.toggle('on', onB.has(b)); const k = b.dataset.k; if (keys[k] !== !!onK[k]) setKey(k, !!onK[k]); }
   }
   for (const b of btns) {
+    if (b.dataset.k === 'pause') { b.addEventListener('pointerdown', e => { e.preventDefault(); if (hambOn() && !paused) { initAudio(); setPause(true); } }); b.addEventListener('contextmenu', e => e.preventDefault()); continue; }
     b.addEventListener('pointerdown', e => { e.preventDefault(); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, start: b.dataset.k }); apply(); });
     b.addEventListener('contextmenu', e => e.preventDefault());
   }
