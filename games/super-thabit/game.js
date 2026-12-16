@@ -388,14 +388,14 @@ function stepPlayer(dt) {
     P.buf = 0; P.coyote = 0;
   }
   if (P.on || LV.water) P.djUsed = false;
-  if (P.buf > 0 && P.coyote > 0) { P.vy = -(690 + Math.abs(P.vx) * .09); P.on = false; P.coyote = 0; P.buf = 0; P.jumpHeld = true; P.jt = 0; sfx.jump(); }
+  if (P.buf > 0 && P.coyote > 0) { P.vy = -(690 + Math.abs(P.vx) * .12); P.on = false; P.coyote = 0; P.buf = 0; P.jumpHeld = true; P.jt = 0; P.jtMin = Math.abs(P.vx) > 60 ? .27 : .16; /* وأنت تمشي أو تركض: القفزة أعلى حتى بضغطة خفيفة */ sfx.jump(); }
   else if (P.buf > 0 && !P.on && P.coyote <= 0 && !P.djUsed && !P.slam && hasDJ() && !LV.water && state === 'play' && !lock && wrongT <= 0) airJump();
   if (!keys.down) P.dnReady = true;
   if (P.slam && P.vy < 0) P.slam = null;
   if (hasSlam() && !P.on && P.coyote <= 0 && keys.down && P.dnReady && !P.slam && state === 'play' && !lock && wrongT <= 0 && !LV.water) slamStart();
   if (!keys.jump) P.jumpHeld = false;
   if (LV.water) { const dn = keys.down && state === 'play' && !lock; P.vy = Math.max(-260, Math.min(dn ? 230 : 150, P.vy + (dn ? 900 : 420) * dt)); if (P.on && state === 'play' && Math.random() < dt * 2.2) particles.push({ x: P.x + P.w / 2 + P.face * 7, y: P.y + 9, vx: P.face * 10, vy: -34, life: 1.1, max: 1.1, s: 5, col: 'rgba(225,246,255,.85)', g: -18 }); if (P.y < 6) { P.y = 6; P.vy = Math.max(P.vy, 0); } } else {
-  P.jt = (P.jt || 0) + dt; const g = P.vy < 0 ? ((P.jumpHeld || P.jt < .16) ? 1350 : 4600) : 2700; // الضغطة القصيرة ترتفع حد أدنى، والإمساك يعطي قفزة طويلة
+  P.jt = (P.jt || 0) + dt; const g = P.vy < 0 ? ((P.jumpHeld || P.jt < (P.jtMin || .16)) ? 1350 : 4600) : 2700; // الضغطة القصيرة ترتفع حد أدنى، والإمساك يعطي قفزة طويلة
   if (!P.slam) P.vy = Math.min(900, P.vy + g * dt); }
   // ضربة النور
   if (hasCharge()) stepCharge(dt);
