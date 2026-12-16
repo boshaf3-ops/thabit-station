@@ -40,18 +40,28 @@ document.querySelectorAll('#apad button').forEach(b => {
   for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { setKey(k, false); b.classList.remove('on'); });
   b.addEventListener('contextmenu', e => e.preventDefault());
 });
-// عصا اليسار: ◀ ▶ ▼ تتبع الإصبع لو سحبه من زر لزر بدون ما يرفعه
+// عصا تناظرية عائمة (يسار): حط إصبعك وحرّكه يمين/يسار/تحت/فوق بدون ما ترفعه. تظهر تحت إصبعك وترجع مكانها لما ترفع
 (function () {
-  const pad = $('dpad'), btns = [...pad.querySelectorAll('button')], pts = new Map();
-  function apply() {
-    const on = {}; for (const [, p] of pts) for (const b of btns) { const r = b.getBoundingClientRect(), m = 10; if (p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m && p.y <= r.bottom + m) on[b.dataset.k] = 1; }
-    for (const b of btns) { const v = !!on[b.dataset.k]; if (keys[b.dataset.k] !== v) setKey(b.dataset.k, v); b.classList.toggle('on', v); }
+  const zone = $('dzone'), base = $('sbase'), knob = $('sknob'), tc = $('touch'); let id = null, cx = 0, cy = 0, R = 60;
+  const rest = () => { base.style.left = ''; base.style.top = ''; base.style.bottom = ''; base.classList.remove('act'); knob.style.transform = 'translate(-50%,-50%)'; };
+  function setKeys(dx, dy) {
+    const L = dx < -.25 * R, Rr = dx > .25 * R, D = dy > .55 * R, U = dy < -.6 * R;
+    for (const [k, v] of [['left', L], ['right', Rr], ['down', D], ['jump', U]]) if (keys[k] !== v) setKey(k, v);
   }
-  pad.addEventListener('pointerdown', e => { e.preventDefault(); try { pad.setPointerCapture(e.pointerId); } catch (x) { } pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); apply(); });
-  pad.addEventListener('pointermove', e => { if (pts.has(e.pointerId)) { pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); apply(); } });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) pad.addEventListener(ev, e => { pts.delete(e.pointerId); apply(); });
-  pad.addEventListener('contextmenu', e => e.preventDefault());
-  pad.style.pointerEvents = 'auto';
+  function move(e) {
+    let dx = e.clientX - cx, dy = e.clientY - cy; const d = Math.hypot(dx, dy) || 1, m = Math.min(d, R); const kx = dx / d * m, ky = dy / d * m;
+    knob.style.transform = 'translate(calc(-50% + ' + kx + 'px), calc(-50% + ' + ky + 'px))'; setKeys(dx, dy);
+  }
+  zone.addEventListener('pointerdown', e => {
+    if (state === 'gift' || state === 'monIntro' || state === 'card') cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: false })); // البطاقات والمشاهد تكمل بلمسة
+    if (id !== null) return; e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { }
+    const t = tc.getBoundingClientRect(), br = base.getBoundingClientRect(); R = br.width / 2 * .8;
+    cx = Math.max(t.left + br.width / 2 + 4, Math.min(e.clientX, t.left + t.width * .46)); cy = Math.max(t.top + br.height / 2, Math.min(e.clientY, t.bottom - br.height / 2 - 4));
+    base.style.left = (cx - t.left - br.width / 2) + 'px'; base.style.top = (cy - t.top - br.height / 2) + 'px'; base.style.bottom = 'auto'; base.classList.add('act'); move(e);
+  });
+  zone.addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
+  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) zone.addEventListener(ev, e => { if (e.pointerId !== id) return; id = null; setKeys(0, 0); rest(); });
+  zone.addEventListener('contextmenu', e => e.preventDefault());
 })();
 
 /* ---------- صوت ---------- */

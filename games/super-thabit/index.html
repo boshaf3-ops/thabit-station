@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="../../assets/icon-192.png">
-<link rel="stylesheet" href="style.css?v=161">
+<link rel="stylesheet" href="style.css?v=170">
 </head>
 <body>
 <div id="stage">
@@ -57,17 +57,12 @@
   </div>
 
   <div id="touch" hidden>
-    <div class="pad left" id="dpad">
-      <button data-k="down" class="dn" aria-label="انحناء">▼</button>
-      <div class="lr">
-        <button data-k="left" class="arw" aria-label="يسار">◀</button>
-        <button data-k="right" class="arw" aria-label="يمين">▶</button>
-      </div>
-    </div>
+    <div id="dzone"></div>
+    <div id="sbase"><div id="sknob"></div></div>
     <div class="pad right" id="apad">
-      <button data-k="atk" class="b atk"><i>☾</i><span>نور</span></button>
-      <button data-k="run" class="b run"><i>⚡</i><span>جري</span></button>
       <button data-k="jump" class="b jump"><i>⬆</i><span>قفز</span></button>
+      <button data-k="atk" class="b atk"><i>☾</i><span>الهلال</span></button>
+      <button data-k="run" class="b run"><i>⚡</i><span>جري</span></button>
     </div>
   </div>
 </div>
@@ -81,7 +76,7 @@
 <script src="monsters.js?v=122"></script>
 <script src="sound.js?v=4"></script>
 <script src="powers.js?v=133"></script>
-<script src="game.js?v=160"></script>
+<script src="game.js?v=170"></script>
 <script src="assets/title/meta.js?v=40"></script>
 <script src="title.js?v=60"></script>
 <script src="menu.js?v=160"></script>
