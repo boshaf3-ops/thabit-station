@@ -29,7 +29,7 @@ const ARRIVE = { // بعد ركوب المصعد من قاع البحر: وصو�
 
 /* ---------- القفز المزدوج وصدمة النيزك ---------- */
 function airJump() {
-  P.vy = -640; P.djUsed = true; P.buf = 0; P.jumpHeld = true; sfx.jump(); fx.airJump();
+  P.vy = -640; P.djUsed = true; P.buf = 0; P.jumpHeld = true; P.jt = 0; sfx.jump(); fx.airJump();
   for (let i = 0; i < 10; i++) { const a = i / 10 * 6.283; particles.push({ x: P.x + P.w / 2, y: P.y + P.h, vx: Math.cos(a) * 100, vy: Math.sin(a) * 28, life: .4, max: .4, s: 4, col: i % 2 ? '#bfe9ff' : '#fff', g: 0 }); }
 }
 function slamStart() {

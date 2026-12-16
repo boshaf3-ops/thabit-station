@@ -33,13 +33,22 @@ const keyOf = e => CMAP[e.code] || KMAP[(e.key || '').toLowerCase()];
 addEventListener('keydown', e => { const k = keyOf(e); if (k) { setKey(k, true); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = keyOf(e); if (k) { setKey(k, false); e.preventDefault(); } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
-// أزرار اليمين (قفز / جري / ضربة): كل زر مستقل ويثبت الإصبع عليه (التقاط المؤشر)
-document.querySelectorAll('#apad button').forEach(b => {
-  const k = b.dataset.k;
-  b.addEventListener('pointerdown', e => { e.preventDefault(); try { b.setPointerCapture(e.pointerId); } catch (x) { } setKey(k, true); b.classList.add('on'); });
-  for (const ev of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(ev, () => { setKey(k, false); b.classList.remove('on'); });
-  b.addEventListener('contextmenu', e => e.preventDefault());
-});
+// أزرار اليمين (قفز / جري / ضربة): تتبع الإصبع لو سحبته من زر لزر بدون ما ترفعه (من الجري للقفز يقفز على طول)، والجري يبقى طالما إصبعك بدأ عليه
+(function () {
+  const btns = [...document.querySelectorAll('#apad button')], pts = new Map();
+  function apply() {
+    const on = {};
+    for (const [, p] of pts) { for (const b of btns) { const r = b.getBoundingClientRect(), m = 6; if (p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m && p.y <= r.bottom + m) on[b.dataset.k] = 1; } if (p.start === 'run') on.run = 1; }
+    for (const b of btns) { const v = !!on[b.dataset.k]; if (keys[b.dataset.k] !== v) setKey(b.dataset.k, v); b.classList.toggle('on', v); }
+  }
+  for (const b of btns) {
+    b.addEventListener('pointerdown', e => { e.preventDefault(); pts.set(e.pointerId, { x: e.clientX, y: e.clientY, start: b.dataset.k }); apply(); });
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  }
+  addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (p) { p.x = e.clientX; p.y = e.clientY; apply(); } });
+  for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (pts.delete(e.pointerId)) apply(); });
+  addEventListener('blur', () => { pts.clear(); apply(); });
+})();
 // عصا تناظرية عائمة (يسار): حط إصبعك وحرّكه يمين/يسار/تحت/فوق بدون ما ترفعه. تظهر تحت إصبعك وترجع مكانها لما ترفع
 (function () {
   const zone = $('dzone'), base = $('sbase'), knob = $('sknob'), tc = $('touch'); let id = null, cx = 0, cy = 0, R = 60;
@@ -379,14 +388,14 @@ function stepPlayer(dt) {
     P.buf = 0; P.coyote = 0;
   }
   if (P.on || LV.water) P.djUsed = false;
-  if (P.buf > 0 && P.coyote > 0) { P.vy = -(690 + Math.abs(P.vx) * .09); P.on = false; P.coyote = 0; P.buf = 0; P.jumpHeld = true; sfx.jump(); }
+  if (P.buf > 0 && P.coyote > 0) { P.vy = -(690 + Math.abs(P.vx) * .09); P.on = false; P.coyote = 0; P.buf = 0; P.jumpHeld = true; P.jt = 0; sfx.jump(); }
   else if (P.buf > 0 && !P.on && P.coyote <= 0 && !P.djUsed && !P.slam && hasDJ() && !LV.water && state === 'play' && !lock && wrongT <= 0) airJump();
   if (!keys.down) P.dnReady = true;
   if (P.slam && P.vy < 0) P.slam = null;
   if (hasSlam() && !P.on && P.coyote <= 0 && keys.down && P.dnReady && !P.slam && state === 'play' && !lock && wrongT <= 0 && !LV.water) slamStart();
   if (!keys.jump) P.jumpHeld = false;
   if (LV.water) { const dn = keys.down && state === 'play' && !lock; P.vy = Math.max(-260, Math.min(dn ? 230 : 150, P.vy + (dn ? 900 : 420) * dt)); if (P.on && state === 'play' && Math.random() < dt * 2.2) particles.push({ x: P.x + P.w / 2 + P.face * 7, y: P.y + 9, vx: P.face * 10, vy: -34, life: 1.1, max: 1.1, s: 5, col: 'rgba(225,246,255,.85)', g: -18 }); if (P.y < 6) { P.y = 6; P.vy = Math.max(P.vy, 0); } } else {
-  const g = P.vy < 0 ? (P.jumpHeld ? 1500 : 4600) : 2700;
+  P.jt = (P.jt || 0) + dt; const g = P.vy < 0 ? ((P.jumpHeld || P.jt < .16) ? 1350 : 4600) : 2700; // الضغطة القصيرة ترتفع حد أدنى، والإمساك يعطي قفزة طويلة
   if (!P.slam) P.vy = Math.min(900, P.vy + g * dt); }
   // ضربة النور
   if (hasCharge()) stepCharge(dt);
