@@ -68,3 +68,52 @@ $('ctlSel').addEventListener('change', e => setCtl(e.target.value));
 $('pctl').addEventListener('click', () => setCtl(getCtl() === 'btn' ? 'slide' : 'btn'));
 $('pedit').addEventListener('click', () => layOpen('pause'));
 $('lopen').addEventListener('click', () => layOpen('opts'));
+
+/* ---------- يد التحكم (بلايستيشن/إكسبوكس بالبلوتوث): نفس تحكم اللمس ---------- */
+/* ✕ قفز · ◻ الهلال · ○ جري · △ إيقاف · الأسهم أو العصا اليسار للحركة (تحت ينحني، وأعلى الأسهم قفز).
+   R1/R2 جري و L1/L2 ضربة، Options إيقاف. بالقوائم: الأسهم تنقّل، ✕ تختار، ○ رجوع. */
+(function () {
+  const html = document.documentElement, gk = {}, prev = {}; let gpActive = false, focusEl = null, toastEl = null, toastT = 0;
+  const pads = () => (navigator.getGamepads ? [...navigator.getGamepads()].filter(Boolean) : []);
+  function toast(t) {
+    if (!toastEl) { toastEl = document.createElement('div'); toastEl.style.cssText = 'position:absolute;top:10px;left:50%;transform:translateX(-50%);z-index:20;background:rgba(16,33,58,.92);color:#fff;border:2px solid #ffd24a;border-radius:12px;padding:6px 16px;font:800 15px Cairo,sans-serif;pointer-events:none;white-space:nowrap'; $('stage').appendChild(toastEl); }
+    toastEl.textContent = t; toastEl.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { toastEl.style.display = 'none'; }, 3000);
+  }
+  addEventListener('gamepadconnected', () => toast('🎮 تم توصيل يد التحكم'));
+  addEventListener('gamepaddisconnected', () => { toast('انفصلت يد التحكم'); html.classList.remove('gp'); gpActive = false; for (const k of ['left', 'right', 'down', 'jump', 'run', 'atk']) if (gk[k]) { gk[k] = false; setKey(k, false); } });
+  addEventListener('pointerdown', e => { if (e.pointerType === 'touch' && gpActive) { gpActive = false; html.classList.remove('gp'); } }, true);
+  const set = (k, v) => { if (gk[k] !== v) { gk[k] = v; setKey(k, v); } };
+  const edge = (n, v) => { const r = v && !prev[n]; prev[n] = v; return r; };
+  const inMenuUI = () => !$('pause').hidden || (state === 'menu' && panel !== 'title');
+  function uiItems() {
+    const root = !$('pause').hidden ? $('pause') : $('title');
+    return [...root.querySelectorAll('button, a.pill, input[type=checkbox]')].filter(e => e.offsetParent !== null);
+  }
+  let held = false;
+  function step() {
+    const p = pads().find(x => x.connected); if (!p) return;
+    const b = i => !!(p.buttons[i] && (p.buttons[i].pressed || p.buttons[i].value > .5)), ax = p.axes[0] || 0, ay = p.axes[1] || 0;
+    const L = b(14) || ax < -.45, R = b(15) || ax > .45, D = b(13) || ay > .6, U = b(12), X = b(0), O = b(1), SQ = b(2), TRI = b(3), OPT = b(9);
+    const run = O || b(5) || b(7), atk = SQ || b(4) || b(6);
+    if ((L || R || D || U || X || O || SQ || TRI || OPT || b(4) || b(5) || b(6) || b(7)) && !gpActive) { gpActive = true; html.classList.add('gp'); }
+    if (inMenuUI()) { // القوائم: أسهم + ✕ اختيار + ○ رجوع
+      for (const k of ['left', 'right', 'down', 'jump', 'run', 'atk']) set(k, false);
+      const items = uiItems(); if (!items.includes(focusEl)) focusEl = items[0] || null;
+      const stp = (edge('l', L) ? -1 : 0) + (edge('r', R) ? 1 : 0) + (edge('u', U) ? -1 : 0) + (edge('d', D) ? 1 : 0);
+      if (stp && items.length) focusEl = items[(items.indexOf(focusEl) + stp + items.length) % items.length];
+      for (const e of document.querySelectorAll('.gpf')) e.classList.remove('gpf'); if (focusEl) focusEl.classList.add('gpf');
+      if (edge('x', X) && focusEl) focusEl.click();
+      if (edge('o', O)) { const back = !$('pause').hidden ? $('presume') : ($('opts').hidden ? $('back') : $('optx')); if (back && back.offsetParent !== null) back.click(); }
+      if (edge('t', TRI) | edge('p', OPT)) { if (!$('pause').hidden) setPause(false); }
+      return;
+    }
+    for (const e of document.querySelectorAll('.gpf')) e.classList.remove('gpf'); focusEl = null;
+    if (state === 'menu' && panel === 'title') { if (edge('x', X)) titlePress(); return; }
+    set('left', L); set('right', R && !L); set('down', D); set('jump', X || U); set('run', run); set('atk', atk); // اللعب: مفاتيح مثل اللمس
+    if (['story', 'gift', 'monIntro', 'card', 'credits', 'success'].includes(state)) { // المشاهد والبطاقات والنهاية: ✕ مثل لمسة الشاشة
+      if (X && !held) cv.dispatchEvent(new PointerEvent('pointerdown')); if (!X && held) dispatchEvent(new PointerEvent('pointerup')); held = X;
+    } else held = false;
+    if (edge('t', TRI) | edge('p', OPT)) { if (state === 'story') startGame(0); else if (paused || (hambOn() && state !== 'story')) setPause(!paused); }
+  }
+  (function tick() { try { step(); } catch (e) { } requestAnimationFrame(tick); })();
+})();

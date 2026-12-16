@@ -98,3 +98,6 @@ html:not(.ctl-btn) #dpad2 { display: none; }
 #lpanel .lrow { gap: 10px; } #lpanel .tbtn { font-size: 13px; padding: 6px 16px; min-width: 0; }
 html.ledit #touch * { pointer-events: none !important; }
 #lopen { margin-top: 4px; }
+
+html.gp #touch { visibility: hidden !important; }
+.gpf { outline: 4px solid #ffd24a !important; outline-offset: 3px; }
