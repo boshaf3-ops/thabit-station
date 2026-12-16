@@ -71,3 +71,14 @@ html.touch .khint { display: none; }
 #home { text-decoration: none; }
 .pbox { width: max-content; max-width: 92%; }
 .pbox .tbtn { font-size: clamp(12px, 4cqh, 26px); white-space: nowrap; padding-inline: 4cqh; }
+
+/* طريقة التحريك: أزرار ◀ ▶ ▼ بدل الشريط */
+.ctlrow, .tonly { display: none; } html.touch .ctlrow { display: flex; } html.touch .tonly { display: inline-block; }
+html.ctl-btn #dzone, html.ctl-btn #sbase { display: none; }
+html:not(.ctl-btn) #dpad2 { display: none; }
+.pad.left2 { left: calc(var(--u) * .4 + env(safe-area-inset-left)); width: calc(var(--u) * 3.5); height: calc(var(--u) * 2.5); }
+.b2 { position: absolute; border-radius: 50%; display: flex; align-items: center; justify-content: center; line-height: 1; font-size: calc(var(--u) * .7); }
+.b2.bl { left: 0; bottom: 0; width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); }
+.b2.br { right: 0; bottom: 0; width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); }
+.b2.bd { left: 50%; top: 0; transform: translateX(-50%); width: calc(var(--u) * 1.1); height: calc(var(--u) * .8); border-radius: 99px; font-size: calc(var(--u) * .45); }
+.pad button.b2.bd.on { transform: translateX(-50%) scale(.94); }

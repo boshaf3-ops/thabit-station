@@ -63,3 +63,6 @@ cv.addEventListener('pointerdown', e => {
 addEventListener('keydown', e => { if (e.key === 'Escape' && (paused || (hambOn() && state !== 'story'))) { e.preventDefault(); setPause(!paused); } });
 $('presume').addEventListener('click', () => setPause(false));
 $('pexit').addEventListener('click', exitToMenu);
+
+$('ctlSel').addEventListener('change', e => setCtl(e.target.value));
+$('pctl').addEventListener('click', () => setCtl(getCtl() === 'btn' ? 'slide' : 'btn'));

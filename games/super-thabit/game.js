@@ -43,9 +43,16 @@ const keyOf = e => CMAP[e.code] || KMAP[(e.key || '').toLowerCase()];
 addEventListener('keydown', e => { const k = keyOf(e); if (k) { setKey(k, true); e.preventDefault(); } });
 addEventListener('keyup', e => { const k = keyOf(e); if (k) { setKey(k, false); e.preventDefault(); } });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+/* حماية من ضياع حدث رفع الإصبع (آيباد/سفاري أحياناً ما يرسله): نتتبع عدد الأصابع الفعلي بأحداث اللمس، وكل تفريغ طارئ يمر من هنا */
+const TCTL = []; let tcount = 0, hasTouchEv = false;
+function releaseAllTouch() { for (const f of TCTL) f(); }
+for (const ev of ['touchstart', 'touchmove', 'touchend', 'touchcancel']) addEventListener(ev, e => { hasTouchEv = true; tcount = e.touches.length; if (tcount === 0 && ev !== 'touchstart') releaseAllTouch(); }, { capture: true, passive: true });
+setInterval(() => { if (hasTouchEv && tcount === 0) releaseAllTouch(); }, 200); // حارس: ما فيه أصبع على الشاشة = ما فيه اتجاه ضاغط
+addEventListener('blur', releaseAllTouch); addEventListener('pagehide', releaseAllTouch); addEventListener('orientationchange', releaseAllTouch);
+document.addEventListener('visibilitychange', () => { if (document.hidden) releaseAllTouch(); });
 // أزرار اليمين (قفز / جري / ضربة): تتبع الإصبع لو سحبته من زر لزر بدون ما ترفعه (من الجري للقفز يقفز على طول)، والجري يبقى طالما إصبعك بدأ عليه
 (function () {
-  const btns = [...document.querySelectorAll('#apad button')], pts = new Map();
+  const btns = [...document.querySelectorAll('#apad button, #dpad2 button')], pts = new Map();
   function apply() {
     const on = {};
     for (const [, p] of pts) { for (const b of btns) { const r = b.getBoundingClientRect(), m = 6; if (p.x >= r.left - m && p.x <= r.right + m && p.y >= r.top - m && p.y <= r.bottom + m) on[b.dataset.k] = 1; } if (p.start === 'run') on.run = 1; }
@@ -58,29 +65,53 @@ addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
   addEventListener('pointermove', e => { const p = pts.get(e.pointerId); if (p) { p.x = e.clientX; p.y = e.clientY; apply(); } });
   for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, e => { if (pts.delete(e.pointerId)) apply(); });
   addEventListener('blur', () => { pts.clear(); apply(); });
+  TCTL.push(() => { pts.clear(); apply(); }); // تفريغ طارئ لو ضاع حدث الرفع
 })();
 // عصا اليسار: شريط سهمين ◀ ▶ (و▼ للانحناء). حط إصبعك بأي مكان بمنطقتها وحرّكه: يمين = يمشي يمين، يسار = يرجع، تحت = ينحني. القياس من نقطة لمستك، وإذا بدّلت الاتجاه يستجيب على طول
+// الاستقبال بأحداث اللمس (الأضمن على آيباد) مع أحداث المؤشر احتياطاً. أي لمسة جديدة تكسر العالقة بدل ما تنتجاهل
 (function () {
-  const zone = $('dzone'), base = $('sbase'), knob = $('sknob'); let id = null, ax = 0, ay = 0, U = 56;
+  const zone = $('dzone'), base = $('sbase'), knob = $('sknob'); let src = null, srcT = 0, ax = 0, ay = 0, U = 56;
   const rest = () => { base.classList.remove('act'); knob.style.transform = 'translate(-50%,-50%)'; };
-  function move(e) {
-    const mx = U * 1.0, my = U * .55; let dx = e.clientX - ax, dy = e.clientY - ay;
-    if (dx > mx) { ax = e.clientX - mx; dx = mx; } else if (dx < -mx) { ax = e.clientX + mx; dx = -mx; } // المرجع يلحق الإصبع فالرجوع للاتجاه الثاني فوري
-    if (dy > my) { ay = e.clientY - my; dy = my; } else if (dy < 0) { ay = e.clientY; dy = 0; }
+  function move(x, y) {
+    const mx = U * 1.0, my = U * .55; let dx = x - ax, dy = y - ay;
+    if (dx > mx) { ax = x - mx; dx = mx; } else if (dx < -mx) { ax = x + mx; dx = -mx; } // المرجع يلحق الإصبع فالرجوع للاتجاه الثاني فوري
+    if (dy > my) { ay = y - my; dy = my; } else if (dy < 0) { ay = y; dy = 0; }
     knob.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy * .8 + 'px))';
     const L = dx < -.3 * U, R = dx > .3 * U, D = dy > .32 * U;
     for (const [k, v] of [['left', L], ['right', R], ['down', D]]) if (keys[k] !== v) setKey(k, v);
   }
-  function release(e) { if (e.pointerId !== id) return; id = null; for (const k of ['left', 'right', 'down']) if (keys[k]) setKey(k, false); rest(); }
-  zone.addEventListener('pointerdown', e => {
-    if (id !== null) return; e.preventDefault(); id = e.pointerId; try { zone.setPointerCapture(id); } catch (x) { }
+  function endStick() { src = null; for (const k of ['left', 'right', 'down']) if (keys[k]) setKey(k, false); rest(); }
+  function begin(s, x, y) {
+    if (src !== null) endStick(); // لمسة جديدة تكسر أي لمسة عالقة
     if (state === 'gift' || state === 'monIntro' || state === 'card') cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: false })); // البطاقات والمشاهد تكمل بلمسة
-    U = parseFloat(getComputedStyle($('touch')).getPropertyValue('--u')) || 56; ax = e.clientX; ay = e.clientY; base.classList.add('act'); move(e);
-  });
-  addEventListener('pointermove', e => { if (e.pointerId === id) move(e); });
-  addEventListener('pointerup', release); addEventListener('pointercancel', release);
+    src = s; srcT = performance.now(); U = parseFloat(getComputedStyle($('touch')).getPropertyValue('--u')) || 56; ax = x; ay = y; base.classList.add('act'); move(x, y);
+  }
+  // مؤشر (كمبيوتر وأندرويد)
+  zone.addEventListener('pointerdown', e => { e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (x) { } begin('p' + e.pointerId, e.clientX, e.clientY); });
+  addEventListener('pointermove', e => { if (src === 'p' + e.pointerId) move(e.clientX, e.clientY); });
+  const pend = e => { if (src === 'p' + e.pointerId) endStick(); };
+  addEventListener('pointerup', pend); addEventListener('pointercancel', pend);
+  // لمس (آيفون/آيباد): هو المالك لو وصل مع نفس الإصبع
+  zone.addEventListener('touchstart', e => {
+    e.preventDefault(); const t = e.changedTouches[0]; if (!t) return;
+    if (src !== null && src[0] === 'p' && performance.now() - srcT < 120) { src = 't' + t.identifier; return; } // نفس الإصبع اللي بدأ بالمؤشر: ننقل الملكية له
+    begin('t' + t.identifier, t.clientX, t.clientY);
+  }, { passive: false });
+  addEventListener('touchmove', e => { if (src && src[0] === 't') for (const t of e.changedTouches) if (src === 't' + t.identifier) move(t.clientX, t.clientY); }, { passive: true });
+  const tend = e => { if (src && src[0] === 't') for (const t of e.changedTouches) if (src === 't' + t.identifier) endStick(); };
+  addEventListener('touchend', tend, true); addEventListener('touchcancel', tend, true);
   zone.addEventListener('contextmenu', e => e.preventDefault());
+  TCTL.push(endStick);
 })();
+/* طريقة التحريك يختارها اللاعب: سحب بالإصبع (شريط) أو أزرار ◀ ▶ منفصلة */
+const CTL_KEY = 'super-thabit-ctl';
+function getCtl() { try { return localStorage.getItem(CTL_KEY) === 'btn' ? 'btn' : 'slide'; } catch (e) { return 'slide'; } }
+function setCtl(m) {
+  try { localStorage.setItem(CTL_KEY, m); } catch (e) { }
+  document.documentElement.classList.toggle('ctl-btn', m === 'btn'); releaseAllTouch();
+  const s = $('ctlSel'); if (s) s.value = m; const b = $('pctl'); if (b) b.textContent = 'طريقة التحريك: ' + (m === 'btn' ? 'أزرار ◀ ▶' : 'سحب بالإصبع');
+}
+setCtl(getCtl());
 
 /* ---------- صوت ---------- */
 let AC = null;
