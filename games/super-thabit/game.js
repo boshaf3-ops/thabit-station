@@ -435,8 +435,8 @@ function startDeath(pit) {
 }
 function loseLife() { startDeath(false); }
 function restartAfterDeath() {
-  if (lsOver) { lives = 3; penCount = 0; hasHoop = false; goLevel(curLv, true); cardT = 1.8; say('جولة جديدة! لك ٣ محاولات', 3); return; }
-  lives = lsLives; P = newPlayer(); P.inv = 2; msg = { t: '', k: 0 };
+  lives = lsLives; P = newPlayer(); P.inv = 2; msg = { t: '', k: 0 }; // بعد ما تخلص المحاولات نكمل من نفس المكان (آخر نقطة حفظ في نفس المرحلة) بـ٣ محاولات جديدة، ما نرجعك لورا
+  if (lsOver) { hasHoop = false; say('٣ محاولات جديدة! نكمل من آخر نقطة', 3.2); }
   wrongT = 0; winT = 0; lock = false; if (LV.boss) resetBoss(); snapCam(); state = 'play';
 }
 function hurtPlayer() {
@@ -1142,15 +1142,15 @@ function drawHUD() {
     ctx.globalAlpha = 1;
   }
   if (LV.boss && typeof drawBossHud === 'function') drawBossHud();
-  if (LV.progress && !inRoom && !LV.boss) {
-    const x0 = 190, x1 = 510, y = 34, f = Math.max(0, Math.min(1, P.x / BLD_X)), left = Math.round((1 - f) * 100);
+  if (!inRoom && !LV.boss) { // شريط «باقي كم» بكل المراحل
+    const x0 = 214, x1 = W - 214, y = 34, f = Math.max(0, Math.min(1, P.x / BLD_X)), left = Math.round((1 - f) * 100);
     ctx.fillStyle = 'rgba(16,33,58,.8)'; ctx.fillRect(x0 - 3, y - 3, x1 - x0 + 6, 16); ctx.fillStyle = '#2a3f66'; ctx.fillRect(x0, y, x1 - x0, 10);
     const gr = ctx.createLinearGradient(x0, 0, x1, 0); gr.addColorStop(0, '#6fd05a'); gr.addColorStop(1, '#ffe27a'); ctx.fillStyle = gr; ctx.fillRect(x0, y, Math.round((x1 - x0) * f), 10);
     ctx.fillStyle = 'rgba(255,255,255,.25)'; ctx.fillRect(x0, y, Math.round((x1 - x0) * f), 3);
     blit('flag0', x1 - 4, y - 20, false, 0, 0, 0, 0, 18, 25); blit('headIcon', Math.round(x0 + (x1 - x0) * f - 10), y - 11, false, 0, 0, 0, 0, 21, 22);
-    text(left > 2 ? 'باقي ' + ar(left) + '٪' : 'المبنى أمامك!', W / 2, 60, 14, '#fff', 'center', '#10213a');
+    text(left > 2 ? 'باقي ' + ar(left) + '٪' : 'النهاية أمامك!', W / 2, 60, 14, '#fff', 'center', '#10213a');
   }
-  if (P.moon > 0) { ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W / 2 - 52, 26, 104, 14); ctx.fillStyle = '#ffe27a'; ctx.fillRect(W / 2 - 50, 28, Math.round(100 * P.moon / 9), 10); blit('moon0', W / 2 - 80, 20, false); }
+  if (P.moon > 0) { const mo = (!inRoom && !LV.boss) ? 44 : 0; /* تحت شريط التقدّم */ ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(W / 2 - 52, 26 + mo, 104, 14); ctx.fillStyle = '#ffe27a'; ctx.fillRect(W / 2 - 50, 28 + mo, Math.round(100 * P.moon / 9), 10); blit('moon0', W / 2 - 80, 20 + mo, false); }
   if (P.big) { const pul = P.hintT > 0 && Math.floor(time * 4) % 2 === 0; ctx.fillStyle = pul ? 'rgba(255,226,122,.95)' : 'rgba(16,33,58,.7)'; ctx.fillRect(10, 42, 190, 24); text(hasCharge() ? (isTouch ? 'أمسك «نور» لضربة الهلال' : 'C = ضربة الهلال (اشحنها)') : (isTouch ? 'اضغط «نور» لضربة الهلال' : 'C = ضربة الهلال'), 105, 55, 15, pul ? '#17304f' : '#ffe27a', 'center', null); }
   if (msg.k > 0 && msg.t) { ctx.globalAlpha = Math.min(1, msg.k * 2); const w = Math.max(220, msg.t.length * 13 + 40); ctx.fillStyle = 'rgba(16,33,58,.78)'; ctx.fillRect(W / 2 - w / 2, 300, w, 40); text(msg.t, W / 2, 321, 20, '#fff', 'center', null); ctx.globalAlpha = 1; }
   if (QS && !QS.done && !QS.hold && (QS.kind === 'boss' ? QS.asking : P.x > QS.x0 - 140)) { const w = Math.min(620, Math.max(380, QS.text.length * 14 + 50)); ctx.fillStyle = 'rgba(16,33,58,.85)'; ctx.fillRect(W / 2 - w / 2, 44, w, 46); ctx.fillStyle = '#ffe27a'; ctx.fillRect(W / 2 - w / 2, 44, w, 3); text(QS.text, W / 2, 70, fitSize(QS.text, 26, w - 24), '#fff', 'center', null); }
@@ -1163,7 +1163,7 @@ function drawLifeScreen() {
   const cloud = (x, y, k) => { ctx.fillStyle = '#fff'; ctx.fillRect(x, y + 10 * k, 90 * k, 14 * k); ctx.fillRect(x + 14 * k, y, 40 * k, 14 * k); ctx.fillRect(x + 46 * k, y + 4 * k, 30 * k, 10 * k); };
   cloud(60, 60, 1); cloud(380, 230, 1.2); cloud(170, 280, .8);
   const a = A['headIcon'], k = 3, dw = a[2] * k, dh = a[3] * k, n = String(lsLives).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-  if (lsOver) { text('انتهت المحاولات', W / 2, 70, 38, '#fff', 'center', '#10213a'); text('نبدأ من جديد', W / 2, 112, 26, '#ffe27a', 'center', '#10213a'); }
+  if (lsOver) { text('انتهت المحاولات', W / 2, 70, 38, '#fff', 'center', '#10213a'); text('نكمل من آخر نقطة', W / 2, 112, 26, '#ffe27a', 'center', '#10213a'); }
   const cy = lsOver ? 215 : 170;
   blit('headIcon', W / 2 - 90 - dw / 2, cy - dh / 2, false, 0, 0, 0, 0, dw, dh);
   text('×' + n, W / 2 - 40, cy, 78, '#fff', 'left', '#10213a', 'ltr');
