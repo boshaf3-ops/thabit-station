@@ -9,7 +9,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="icon" href="../../assets/icon-192.png">
-<link rel="stylesheet" href="style.css?v=241">
+<link rel="stylesheet" href="style.css?v=250">
 </head>
 <body>
 <div id="stage">
@@ -41,6 +41,7 @@
 
       <div id="opts" class="opts" hidden>
         <p class="how">أنقذ الأستاذ نور الدين والتلاميذ من جهلان!<br>في آخر كل مرحلة اضرب فقاعة الجواب الصحيح. ▼ يدخلك الأنابيب.</p>
+        <button id="lopen" class="pill ctlrow">تعديل أماكن التحكم وحجمها</button>
         <label class="easy ctlrow">طريقة التحريك باللمس: <select id="ctlSel"><option value="slide">سحب بالإصبع (شريط)</option><option value="btn">أزرار ◀ ▶</option></select></label>
         <label class="easy"><input type="checkbox" id="easy"> مساعدة: يمشي لحاله وأنت بس تقفز</label>
         <label class="easy" id="lvRow" hidden>ابدأ من: <select id="lv"><option value="0">القصة ثم المرحلة ١ · المنامة</option><option value="1">المرحلة ٢ · قلعة البحرين</option><option value="2">المرحلة ٣ · الرفاع والصخير</option><option value="3">المرحلة ٤ · جسر الملك فهد</option><option value="4">المرحلة ٥ · أعماق الخليج</option><option value="5">المرحلة ٦ · الغابة</option><option value="6">المرحلة ٧ · قلعة الثلج</option><option value="7">المرحلة ٨ · عرين جهلان</option></select></label>
@@ -54,10 +55,21 @@
       <p class="dtitle">الإيقاف المؤقت</p>
       <button id="presume" class="tbtn gold">متابعة اللعب</button>
       <button id="pctl" class="tbtn blue sm tonly">طريقة التحريك</button>
+      <button id="pedit" class="tbtn blue sm tonly">تعديل أماكن التحكم وحجمها</button>
       <button id="pexit" class="tbtn red">الخروج إلى القائمة الرئيسية</button>
     </div>
   </div>
 
+  <div id="ledit" hidden>
+    <div id="fL" class="lfr"><i>✥</i></div><div id="fR" class="lfr"><i>✥</i></div>
+    <div id="lpanel">
+      <p class="dtitle">تعديل التحكم</p>
+      <p class="how">اسحب كل مجموعة لمكانها، وغيّر الحجم من المزلقان</p>
+      <label class="lsl">الأسهم <input type="range" id="sL" min="60" max="160" step="5" value="100"></label>
+      <label class="lsl">أزرار الأفعال <input type="range" id="sR" min="60" max="160" step="5" value="100"></label>
+      <div class="lrow"><button id="lreset" class="tbtn blue sm">إعادة الضبط</button><button id="ldone" class="tbtn gold sm">تم</button></div>
+    </div>
+  </div>
   <div id="touch" hidden>
     <div id="dzone"></div>
     <div id="dpad2" class="pad left2">
@@ -82,10 +94,10 @@
 <script src="monsters.js?v=122"></script>
 <script src="sound.js?v=4"></script>
 <script src="powers.js?v=180"></script>
-<script src="game.js?v=240"></script>
+<script src="game.js?v=251"></script>
 <script src="assets/title/meta.js?v=40"></script>
 <script src="title.js?v=60"></script>
-<script src="menu.js?v=230"></script>
-<script src="../../pwa.js"></script>
+<script src="menu.js?v=250"></script>
+<script src="../../pwa.js?v=2"></script>
 </body>
 </html>

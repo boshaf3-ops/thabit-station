@@ -66,3 +66,5 @@ $('pexit').addEventListener('click', exitToMenu);
 
 $('ctlSel').addEventListener('change', e => setCtl(e.target.value));
 $('pctl').addEventListener('click', () => setCtl(getCtl() === 'btn' ? 'slide' : 'btn'));
+$('pedit').addEventListener('click', () => layOpen('pause'));
+$('lopen').addEventListener('click', () => layOpen('opts'));

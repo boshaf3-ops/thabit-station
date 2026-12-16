@@ -4,7 +4,7 @@
  * إذا تغيّر شي من ملفات الصفحة الرئيسية: زيد رقم VERSION هني. */
 'use strict';
 
-const VERSION = 'thabit-station-15';
+const VERSION = 'thabit-station-16';
 const FILES = [
   './', 'index.html', 'pwa.js', 'manifest.webmanifest',
   'assets/mark.png', 'assets/thabit.png', 'assets/cairo.ttf', 'assets/icon-192.png',
@@ -104,7 +104,8 @@ self.addEventListener('fetch', (event) => {
         throw error;
       });
     }
-    const slow = new Promise((resolve) => setTimeout(() => resolve(hit), 2500));
+    // ننتظر النت ٤ ثواني (بدل ٢٫٥) عشان الجوال البطيء ما يعرض النسخة القديمة، وإذا النت مقطوع نعرض اللي محفوظ على طول
+    const slow = new Promise((resolve) => setTimeout(() => resolve(hit), navigator.onLine === false ? 0 : 4000));
     return Promise.race([fromNet().then((r) => (r.ok ? r : hit)).catch(() => hit), slow]);
   })());
 });

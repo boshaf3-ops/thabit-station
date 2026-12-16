@@ -12,6 +12,18 @@ const $ = id => document.getElementById(id);
 
 /* ---------- الحجم ---------- */
 if (isTouch) { $('touch').hidden = false; document.documentElement.classList.add('touch'); }
+/* تخطيط التحكم الشخصي (مكان وحجم كل مجموعة) لكل وضع: p = واقف، l = بالعرض. المكان نسبة من الشاشة */
+const LAY_KEY = 'super-thabit-lay';
+const layDef = () => ({ L: { x: 0, y: 0, s: 1 }, R: { x: 0, y: 0, s: 1 } });
+let LAY = (() => { try { const o = JSON.parse(localStorage.getItem(LAY_KEY) || '{}'); return { p: Object.assign(layDef(), o.p || {}), l: Object.assign(layDef(), o.l || {}) }; } catch (e) { return { p: layDef(), l: layDef() }; } })();
+let layOr = 'l', layEditing = false, layFrom = '';
+const saveLay = () => { try { localStorage.setItem(LAY_KEY, JSON.stringify(LAY)); } catch (e) { } };
+function applyLay(tc, sw, sh, u) {
+  const o = LAY[layOr], L = o.L, R = o.R;
+  tc.style.setProperty('--ul', u * L.s + 'px'); tc.style.setProperty('--ur', u * R.s + 'px');
+  tc.style.setProperty('--lx', L.x * sw + 'px'); tc.style.setProperty('--ly', L.y * sh + 'px');
+  tc.style.setProperty('--rx', R.x * sw + 'px'); tc.style.setProperty('--ry', R.y * sh + 'px');
+}
 function fit() {
   const st = $('stage'), tc = $('touch'), sw = st.clientWidth || innerWidth, sh = st.clientHeight || innerHeight;
   let s = Math.min(sw / W, sh / H);
@@ -23,11 +35,13 @@ function fit() {
   let u, bm;
   if (stk) { // وضع الطول: اللعبة بنص المساحة فوق التحكم، والتحكم ثابت تحت
     u = Math.max(40, Math.min(sw / 8.3, (sh - gh) * .3, 112)); bm = u * .8;
-    cv.style.setProperty('--gt', Math.max(8, (sh - (u * 3.5 + bm + 24) - gh) / 2) + 'px');
+    cv.style.setProperty('--gt', Math.max(8, (sh - (u * .8 * 3.5 + bm * .8 + 24) - gh) / 2) + 'px');
   } else { // وضع العرض: التحكم شفاف فوق اللعبة
     u = Math.max(40, Math.min(sh * .15, sw * .075, 100)); bm = u * .3; cv.style.removeProperty('--gt');
   }
-  tc.style.setProperty('--u', u + 'px'); tc.style.setProperty('--bm', bm + 'px');
+  u *= .8; bm *= .8; layOr = stk ? 'p' : 'l'; /* الحجم الافتراضي أصغر بـ٢٠٪ */
+  tc.style.setProperty('--u', u + 'px'); tc.style.setProperty('--bm', bm + 'px'); applyLay(tc, sw, sh, u);
+  if (typeof layFit === 'function') layFit();
 }
 ARENA_W = ARENA_COLS * T - 20; addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 120)); fit();
 
@@ -93,7 +107,7 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) relea
   function begin(s, x, y) {
     if (src !== null) endStick(); // لمسة جديدة تكسر أي لمسة عالقة
     if (state === 'gift' || state === 'monIntro' || state === 'card') cv.dispatchEvent(new PointerEvent('pointerdown', { bubbles: false })); // البطاقات والمشاهد تكمل بلمسة
-    src = s; srcT = performance.now(); U = parseFloat(getComputedStyle($('touch')).getPropertyValue('--u')) || 56; ax = x; ay = y; base.classList.add('act'); move(x, y);
+    src = s; srcT = performance.now(); U = parseFloat(getComputedStyle($('touch')).getPropertyValue('--ul')) || 45; ax = x; ay = y; base.classList.add('act'); move(x, y);
   }
   // مؤشر (كمبيوتر وأندرويد)
   zone.addEventListener('pointerdown', e => { e.preventDefault(); try { zone.setPointerCapture(e.pointerId); } catch (x) { } begin('p' + e.pointerId, e.clientX, e.clientY); });
@@ -121,6 +135,39 @@ function setCtl(m) {
   const s = $('ctlSel'); if (s) s.value = m; const b = $('pctl'); if (b) b.textContent = 'طريقة التحريك: ' + (m === 'btn' ? 'أزرار ◀ ▶' : 'سحب بالإصبع');
 }
 setCtl(getCtl());
+/* ---------- محرّر مكان وحجم التحكم ---------- */
+const layGroup = w => w === 'L' ? [...document.querySelectorAll(getCtl() === 'btn' ? '#dpad2' : '#sbase')] : [$('apad')];
+function layRect(w) { const r = layGroup(w)[0].getBoundingClientRect(); return r; }
+function layPlace() {
+  for (const w of ['L', 'R']) { const r = layRect(w), f = $('f' + w), pad = 8; f.style.left = r.left - pad + 'px'; f.style.top = r.top - pad + 'px'; f.style.width = r.width + 2 * pad + 'px'; f.style.height = r.height + 2 * pad + 'px'; }
+}
+function layClamp(w) { // يرجع المجموعة داخل الشاشة لو طلعت برا
+  const st = $('stage'), sw = st.clientWidth, sh = st.clientHeight, r = layRect(w), o = LAY[layOr][w]; let dx = 0, dy = 0;
+  if (r.left < 4) dx = 4 - r.left; else if (r.right > sw - 4) dx = sw - 4 - r.right; if (r.top < 4) dy = 4 - r.top; else if (r.bottom > sh - 4) dy = sh - 4 - r.bottom;
+  if (dx || dy) { o.x += dx / sw; o.y += dy / sh; fit(); }
+}
+function layFit() { if (layEditing) layPlace(); }
+function layOpen(from) {
+  layFrom = from; layEditing = true; releaseAllTouch(); document.documentElement.classList.add('ledit'); $('ledit').hidden = false;
+  if (from === 'opts') $('title').style.display = 'none'; else $('pause').hidden = true;
+  $('touch').style.visibility = 'visible'; touchVis = true; fit(); layPlace(); laySync();
+}
+function layClose() {
+  layEditing = false; saveLay(); document.documentElement.classList.remove('ledit'); $('ledit').hidden = true;
+  if (layFrom === 'opts') $('title').style.display = ''; else $('pause').hidden = false;
+}
+function laySync() { $('sL').value = Math.round(LAY[layOr].L.s * 100); $('sR').value = Math.round(LAY[layOr].R.s * 100); }
+(function () {
+  for (const w of ['L', 'R']) {
+    const f = $('f' + w); let id = null, sx = 0, sy = 0, ox = 0, oy = 0;
+    f.addEventListener('pointerdown', e => { e.preventDefault(); id = e.pointerId; try { f.setPointerCapture(id); } catch (x) { } sx = e.clientX; sy = e.clientY; ox = LAY[layOr][w].x; oy = LAY[layOr][w].y; });
+    f.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const st = $('stage'), o = LAY[layOr][w]; o.x = ox + (e.clientX - sx) / st.clientWidth; o.y = oy + (e.clientY - sy) / st.clientHeight; fit(); layClamp(w); layPlace(); });
+    const end = e => { if (e.pointerId === id) id = null; }; f.addEventListener('pointerup', end); f.addEventListener('pointercancel', end);
+  }
+  for (const w of ['L', 'R']) $('s' + w).addEventListener('input', e => { LAY[layOr][w].s = e.target.value / 100; fit(); layClamp(w); layPlace(); });
+  $('lreset').addEventListener('click', () => { LAY[layOr] = layDef(); fit(); layPlace(); laySync(); });
+  $('ldone').addEventListener('click', layClose);
+})();
 
 /* ---------- صوت ---------- */
 let AC = null;
@@ -1142,7 +1189,7 @@ function inFrame(fn) {
 }
 let touchVis = true;
 function render() {
-  if (isTouch) { const v = !(state === 'story' || state === 'finale' || state === 'credits' || state === 'success' || state === 'menu'); if (v !== touchVis) { touchVis = v; $('touch').style.visibility = v ? 'visible' : 'hidden'; } }
+  if (isTouch) { const v = layEditing || !(state === 'story' || state === 'finale' || state === 'credits' || state === 'success' || state === 'menu'); if (v !== touchVis) { touchVis = v; $('touch').style.visibility = v ? 'visible' : 'hidden'; } }
   if (state === 'story') { inFrame(drawStory); drawTrans(); return; }
   if (state === 'finale' || state === 'credits' || state === 'success') { inFrame(drawFinale); drawTrans(); return; }
   if (state === 'lifeScreen') { drawLifeScreen(); return; }
