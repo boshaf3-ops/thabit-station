@@ -220,7 +220,7 @@ const T_TOP = T_GRASS;
 let COLS = 120, BOSS_A0 = 0;
 let poofs = [], tiles, qinfo, pipes, bumps, pens, powerups, enemies, particles, floaters, waves, flags, bubbles, movers = [], SURF = [], cam, time = 0;
 let curLv = 0, LV = null, QS = null, BLD_X = 0, boss = null, roomStack = [], inRoom = false, lock = false, warpT = 0, warpPipe = null, warpCool = 0, trans = null, cardT = 0, shakeT = 0, TX = null;
-let diff = 0, liftT = 0, liftRise = 0, liftDoor = 0, swimCd = 0, chaseT = 3, hasHoop = false, rescue = null, dyT = 0, dyPit = false, lsT = 0, lsLives = 0, lsOver = false, P, lives, penCount, msg = { t: '', k: 0 }, doorOpen, state = 'menu', cp, lastSafe, easy = false, wrongT = 0, winT = 0;
+let diff = 0, liftT = 0, liftRise = 0, liftDoor = 0, swimCd = 0, chaseT = 3, hasHoop = false, rescue = null, dyT = 0, dyPit = false, lsT = 0, lsLives = 0, lsLv = 0, lsOver = false, P, lives, penCount, msg = { t: '', k: 0 }, doorOpen, state = 'menu', cp, lastSafe, easy = false, wrongT = 0, winT = 0;
 const SINK = 2;
 
 function setT(c, r, t) { if (c >= 0 && c < COLS && r >= 0 && r < ROWS) tiles[r][c] = t; }
@@ -430,13 +430,15 @@ function startDeath(pit) {
   state = 'dying'; dyT = pit ? .5 : 0; dyPit = !!pit; P.dead = true; P.launched = !!pit;
   if (P.duck) { P.duck = false; P.h = 52; }
   P.inv = 0; P.moon = 0; P.vx = 0; P.hurtT = 0; waves.length = 0; msg.k = 0; P.slam = null; P.chg = 0;
-  if (lives > 0) { lsLives = lives - 1; lsOver = false; } else { lsLives = 3; lsOver = true; }
+  lsLv = curLv; if (lives > 0) { lsLives = lives - 1; lsOver = false; } else { lsLives = 3; lsOver = true; }
   sfx.lose();
 }
 function loseLife() { startDeath(false); }
 function restartAfterDeath() {
-  lives = lsLives; P = newPlayer(); P.inv = 2; msg = { t: '', k: 0 }; // بعد ما تخلص المحاولات نكمل من نفس المكان (آخر نقطة حفظ في نفس المرحلة) بـ٣ محاولات جديدة، ما نرجعك لورا
-  if (lsOver) { hasHoop = false; say('٣ محاولات جديدة! نكمل من آخر نقطة', 3.2); }
+  if (lsOver) { // خلصت المحاولات: نعيد نفس المرحلة من بدايتها بـ٣ محاولات جديدة (مو من المرحلة الأولى)
+    const lv = lsLv; lives = 3; penCount = 0; hasHoop = false; goLevel(lv, true); cardT = 1.8; say('٣ محاولات جديدة! نعيد المرحلة ' + ar(lv + 1) + ' من البداية', 3.2); return;
+  }
+  lives = lsLives; P = newPlayer(); P.inv = 2; msg = { t: '', k: 0 };
   wrongT = 0; winT = 0; lock = false; if (LV.boss) resetBoss(); snapCam(); state = 'play';
 }
 function hurtPlayer() {
@@ -1163,7 +1165,7 @@ function drawLifeScreen() {
   const cloud = (x, y, k) => { ctx.fillStyle = '#fff'; ctx.fillRect(x, y + 10 * k, 90 * k, 14 * k); ctx.fillRect(x + 14 * k, y, 40 * k, 14 * k); ctx.fillRect(x + 46 * k, y + 4 * k, 30 * k, 10 * k); };
   cloud(60, 60, 1); cloud(380, 230, 1.2); cloud(170, 280, .8);
   const a = A['headIcon'], k = 3, dw = a[2] * k, dh = a[3] * k, n = String(lsLives).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
-  if (lsOver) { text('انتهت المحاولات', W / 2, 70, 38, '#fff', 'center', '#10213a'); text('نكمل من آخر نقطة', W / 2, 112, 26, '#ffe27a', 'center', '#10213a'); }
+  if (lsOver) { text('انتهت المحاولات', W / 2, 70, 38, '#fff', 'center', '#10213a'); text('نعيد المرحلة ' + ar(lsLv + 1) + ' من البداية', W / 2, 112, 26, '#ffe27a', 'center', '#10213a'); }
   const cy = lsOver ? 215 : 170;
   blit('headIcon', W / 2 - 90 - dw / 2, cy - dh / 2, false, 0, 0, 0, 0, dw, dh);
   text('×' + n, W / 2 - 40, cy, 78, '#fff', 'left', '#10213a', 'ltr');
